@@ -18,6 +18,8 @@ constexpr uint32_t IFACE_FLAGS      = 0x854;      // uint8: bit 0 = the new grap
 constexpr uint32_t IFACE_OUTFIT     = 0xA90;      // uint8: the outfit chosen for a challenge
 constexpr uint32_t IFACE_CHALLENGE  = 0xA94;      // uint32: bit 0 a challenge is on, bit 4 another flag of it; the rest is not touched
 constexpr uint32_t IFACE_COMPLETED  = 0xAA8;      // uint32[3], a game each: bit n = level n + 1 was completed. Challenge Mode's own
+constexpr uint32_t IFACE_LOADED     = 0xAEC;      // int32: the game of the level loaded last, -1 none; then whether as a challenge, and in what outfit. With all of that
+                                                  // and IFACE_LEVEL as they are now the game keeps the original graphics' textures it has, instead of loading the level's
 constexpr uint32_t CHALLENGE_BITS   = 0x11;
 
 constexpr uint32_t IN_BACK   = 0x200000;          // of the poll's result: out of a menu, past a film

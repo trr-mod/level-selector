@@ -18,7 +18,7 @@
 #include "start.h"
 #include "text.h"
 
-TRML_MOD("levels", "Level Select", "0.5.2", "TR Mod Loader", TRML_GAME_TR1 | TRML_GAME_TR2 | TRML_GAME_TR3)
+TRML_MOD("levels", "Level Select", "0.6", "TR Mod Loader", TRML_GAME_TR1 | TRML_GAME_TR2 | TRML_GAME_TR3)
 
 namespace {
 
@@ -26,7 +26,7 @@ constexpr int MOST = std::max({tomb::TR1.levels, tomb::TR2.levels, tomb::TR3.lev
 static_assert(std::size(tomb::TR1_LEVELS) == tomb::TR1.levels && std::size(tomb::TR2_LEVELS) == tomb::TR2.levels &&
               std::size(tomb::TR3_LEVELS) == tomb::TR3.levels && MOST <= 32);
 
-trml::Value new_game, resources, place, moves, again_key, done, starts[MOST];
+trml::Value new_game, resources, place, with_best, moves, again_key, done, starts[MOST];
 char ids[MOST][12];
 bool new_times = false;                           // there is one the menu does not say yet
 
@@ -128,11 +128,15 @@ int clear(int where, bool fixed, int taken) {
     last = is;
     return kept;
 }
+// Its height with the best time under it; without, it is ALONE % of that. The width is the same, so the time is as large.
+constexpr int ALONE = 62;
+int clock_height(int width) { return (width * 3 + 9) / 10; }
 bool clock_place(int w, int h, TrmlRect& r) {
     const int where = place.index(), edge = h * 3 / 100;
     if (where == HIDDEN || playing() < 1) return false;
     r.h = std::max(36, h * 9 / 100);
     r.w = r.h * 10 / 3;
+    if (!with_best) r.h = r.h * ALONE / 100;
     r.x = where == TOP_LEFT || where == BOTTOM_LEFT ? edge : where == TOP || where == BOTTOM ? (w - r.w) / 2 : w - r.w - edge;
     // Clear of the bars and the ammo. Fixed: below all the bars there can be, and beside the ammo, which is written below them.
     // Dynamic: below what is there now. (What it needs is asked in lines from the edge.)
@@ -152,12 +156,12 @@ bool clock_place(int w, int h, TrmlRect& r) {
 }
 
 // A line of time. Each character in a box of its own: the others stay where they are while one changes.
-void clock_line(const TrmlFrame& f, const std::string& t, int px, int y, Align align, uint32_t colour) {
+void clock_line(const TrmlFrame& f, const std::string& t, int px, int y, int edge, Align align, uint32_t colour) {
     const int digit = text_width("0", FACE_TEXT, px);
     const auto box = [&](char c) { return c >= '0' && c <= '9' ? digit : c == ':' || c == '.' ? digit * 6 / 10 : text_width(std::string(1, c).c_str(), FACE_TEXT, px); };
     int width = 0;
     for (const char c : t) width += box(c);
-    int x = align == ALIGN_LEFT ? f.h / 20 : align == ALIGN_RIGHT ? f.w - width - f.h / 20 : (f.w - width) / 2;
+    int x = align == ALIGN_LEFT ? edge : align == ALIGN_RIGHT ? f.w - width - edge : (f.w - width) / 2;
     for (const char c : t) {
         const char one[2] = {c, 0};
         draw_text({f.pixels, f.w, f.h}, one, FACE_TEXT, px, x + box(c) / 2, y, ALIGN_CENTRE, colour);
@@ -170,13 +174,13 @@ bool clock_draw(const TrmlFrame& f) {
     const int where = place.index();
     const Align align = where == TOP_LEFT || where == BOTTOM_LEFT ? ALIGN_LEFT : where == TOP || where == BOTTOM ? ALIGN_CENTRE : ALIGN_RIGHT;
     const std::string t = best::text(std::max(0, static_cast<int>(*reinterpret_cast<const volatile int32_t*>(tomb::base + tomb::now->level_timer))));
-    const int level = playing(), best = best::ticks(level, tomb::is_plus(level));
-    const std::string pb = "PB " + (best ? best::text(best) : "-:--.-"), all = t + pb + std::to_string(align);
+    const int level = playing(), best = best::ticks(level, tomb::is_plus(level)), full = clock_height(f.w);
+    const std::string pb = f.h < full ? "" : "PB " + (best ? best::text(best) : "-:--.-"), all = t + pb + std::to_string(align);   // (as it was placed)
     if (!f.fresh && all == shown) return false;
     shown = all;
     memset(f.pixels, 0, static_cast<size_t>(f.w) * f.h * 4);
-    clock_line(f, t, f.h / 2, f.h * 32 / 100, align, trml::theme().bright);
-    clock_line(f, pb, f.h * 3 / 10, f.h * 78 / 100, align, trml::theme().hi);
+    clock_line(f, t, full / 2, full * 32 / 100, full / 20, align, trml::theme().bright);
+    if (!pb.empty()) clock_line(f, pb, full * 3 / 10, full * 78 / 100, full / 20, align, trml::theme().hi);
     return true;
 }
 
@@ -198,8 +202,9 @@ bool mod_init(trml::Mod& mod) {
                            {.desc = "Minimum: only the pistols. Normal: everything that can be found in the levels before it. "
                                     "Maximum: also what their secrets give."});
     place = mod.choice("clock_at", "Clock", {"Hidden", "Top left", "Top", "Top right", "Bottom left", "Bottom", "Bottom right"}, HIDDEN,
-                       {.desc = "Shows the time of the level while you play, the same the game counts for its statistics, and under it your best one (PB): "
-                                "a new game and New Game+ have one each."});
+                       {.desc = "Shows the time of the level while you play, the same the game counts for its statistics."});
+    with_best = mod.toggle("clock_best", "Best time (PB) under the clock", true,
+                           {.desc = "Your best time for the level: a new game and New Game+ have one each. With this off the best times are kept all the same."});
     moves = mod.choice("clock_moves", "Position of the clock", {"Fixed", "Dynamic"}, 0,
                        {.desc = "Fixed: always clear of where the bars and the ammo can appear. Dynamic: at the edge of the screen, and it moves only while one of them is there."});
     again_key = mod.key("again", "Restart the level", 0,

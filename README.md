@@ -4,7 +4,7 @@ Fa partire dall'inizio uno qualsiasi dei livelli già completati, scegliendolo d
 quello normale, e dopo si va avanti con il successivo. Si può scegliere tra nuova partita e Nuova partita +, quanto avere nello zaino e se
 vedere un cronometro; i tempi migliori di ogni livello sono ricordati. È una mod per TR Mod Loader e **Tomb Raider I-III Remastered**.
 
-Versione 0.5.2.
+Versione 0.6.
 
 ## Giochi
 
@@ -34,6 +34,7 @@ Con F11, alla pagina "Selezione livello", dalla schermata del titolo o mentre gi
 | Inizia come | nuova partita o Nuova partita +, per i livelli avviati da qui |
 | Risorse | minime, normali o massime (vedi sotto) |
 | Cronometro | nascosto, oppure dove si vede: in alto o in basso, a sinistra, al centro o a destra |
+| Tempo migliore (PB) sotto il cronometro | se si vede; spento, il cronometro mostra solo il tempo del livello |
 | Posizione del cronometro | fissa o dinamica (vedi sotto) |
 | Ricomincia il livello | un tasto che riporta subito all'inizio del livello in cui sei; all'inizio non ce n'è uno |
 | Livelli completati | quanti sono |
@@ -46,7 +47,7 @@ livello non segna nulla come completato. Ogni gioco mostra i suoi livelli.
 
 ### Cronometro e tempi migliori
 
-Il cronometro mostra il tempo del livello, lo stesso che il gioco conta per le statistiche, e sotto il tuo migliore (PB). Si vede in tutti i
+Il cronometro mostra il tempo del livello, lo stesso che il gioco conta per le statistiche, e sotto, se vuoi, il tuo migliore (PB). Si vede in tutti i
 livelli, anche in quelli non avviati da qui; non nella casa di Lara. Non copre le barre del gioco (salute, aria, scatto, freddo, e in basso al centro quella dei nemici più forti) né il
 numero delle munizioni. La sua posizione può essere:
 
@@ -55,7 +56,7 @@ numero delle munizioni. La sua posizione può essere:
 - **dinamica**: sta al bordo dello schermo e si sposta solo quanto serve, finché ne compare una; quando spariscono torna al suo posto dopo
   poco più di mezzo secondo.
 
-Un tempo conta quando arrivi alla fine del livello, anche con il cronometro nascosto. Ogni livello ne ha due, uno per la nuova partita e uno per la
+Un tempo conta quando arrivi alla fine del livello, anche con il cronometro o il PB nascosti. Ogni livello ne ha due, uno per la nuova partita e uno per la
 Nuova partita +, qualunque siano le risorse; i livelli dove la Nuova partita + non esiste ne hanno uno solo. Sotto il cronometro c'è quello del
 tipo di partita che stai giocando. Le sfide non contano. Se carichi un salvataggio, il tempo riparte da quello del salvataggio, come nelle statistiche. Anche un livello
 saltato con un trucco conta come finito.

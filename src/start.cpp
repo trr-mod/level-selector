@@ -91,6 +91,7 @@ int go() {
     field<uint8_t>(tomb::IFACE_OUTFIT) = 0;
     field<int32_t>(tomb::IFACE_SAVE) = -1;
     field<int32_t>(tomb::IFACE_LEVEL) = g_choice.level;
+    field<int32_t>(tomb::IFACE_LOADED) = -1;      // (else, for the line above, the level is taken for the one loaded already)
     at<uint8_t>(g.plus) = field<uint8_t>(tomb::IFACE_PLUS) = g_choice.plus;
     return g_choice.level;
 }

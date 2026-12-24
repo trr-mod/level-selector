@@ -4,6 +4,7 @@
 // Without arguments: only what needs no game.
 #include <windows.h>
 
+#include <algorithm>
 #include <cstring>
 #include <fstream>
 #include <iterator>
@@ -76,11 +77,13 @@ struct Places {
     uint32_t skipped[2];
     uint32_t stats, load, play, title_loaded, inv_add, inv_count, objects, lara, ring_mode;
     int count, gun, ammo;                            // objects; the first gun after the pistols, its ammo: the others follow
+    uint32_t read, read_end, same;                   // the reading of a level's file; its last instructions; whether it takes the level for the one loaded already
 };
 static constexpr Places PLACES[] = {
-    {0x42FB0, {0x8B2C0, 0x55230}, 0x487A0, 0x40F70, 0x174C0, 0x120DC0, 0x1F7D0, 0, 0x420DA0, 0x33E8E0, 0x108908, 191, 85, 89},
-    {0x75060, {0xBDB10, 0x86750}, 0x7DAF0, 0x6D9E0, 0x25840, 0x15F760, 0x3A650, 0x13FEDC, 0x45EF00, 0x37CA00, 0x142DA8, 265, 136, 143},
-    {0xB1150, {0x10E290, 0xD0580}, 0xC4A50, 0xAEEE0, 0x3D170, 0x1B8D54, 0x4F2C0, 0x1933F8, 0x4C0D40, 0x3D6920, 0x196738, 376, 161, 169}};
+    {0x42FB0, {0x8B2C0, 0x55230}, 0x487A0, 0x40F70, 0x174C0, 0x120DC0, 0x1F7D0, 0, 0x420DA0, 0x33E8E0, 0x108908, 191, 85, 89, 0x97900, 0x97DF8, 0x1C4540},
+    {0x75060, {0xBDB10, 0x86750}, 0x7DAF0, 0x6D9E0, 0x25840, 0x15F760, 0x3A650, 0x13FEDC, 0x45EF00, 0x37CA00, 0x142DA8, 265, 136, 143, 0xD3100, 0xD35F8, 0x2024A0},
+    {0xB1150, {0x10E290, 0xD0580}, 0xC4A50, 0xAEEE0, 0x3D170, 0x1B8D54, 0x4F2C0, 0x1933F8, 0x4C0D40, 0x3D6920, 0x196738, 376, 161, 169, 0x11A190, 0x11A638, 0x25C580}};
+static constexpr uint32_t READ_DECIDED = 0x9C;       // into it: it has decided that, and nothing is read yet
 static constexpr uint32_t START_TYPE = 0x344;       // of the exe's table
 static const Places* P;
 static const tomb::Game* G;
@@ -123,6 +126,7 @@ struct Script {                                      // what the player does
 static Script g_do;
 static int g_loaded = -1, g_kept = 0;                // the level loaded last; how long the ring or the level went on after the press
 static std::vector<uint8_t> g_start;                 // the entry she started the level with
+static bool g_same = false;                          // the game took it for the one loaded already: it leaves the original graphics' textures as they are
 
 static bool poll() {
     loader_wraps();
@@ -145,6 +149,12 @@ static int ring(int mode) {
 }
 static int load(int level, int) {
     g_loaded = level;
+    // The game's own decision, then what it writes down for the next one.
+    reinterpret_cast<int (*)(const char*, int)>(g_base + P->read)("", level);
+    g_same = mem<int32_t>(P->same) != 0;
+    field<int32_t>(tomb::IFACE_LOADED) = g_number - 1;
+    field<uint32_t>(tomb::IFACE_LOADED + 4) = field<uint32_t>(tomb::IFACE_CHALLENGE) & 1;
+    field<int32_t>(tomb::IFACE_LOADED + 8) = field<int32_t>(0x348);
     field<int32_t>(tomb::IFACE_LEVEL) = level;
     mem<int32_t>(G->level_complete) = 0;
     const uint8_t* e = g_base + G->start_info + level * G->start_stride;
@@ -217,7 +227,7 @@ static void from_title(int level, int game, int resources) {
     CHECK(to == level);
     CHECK(g_kept <= 1);
     CHECK(start_game(to) != level);                  // (it is not started again and again)
-    CHECK(g_loaded == level);
+    CHECK(g_loaded == level && !g_same);
 }
 
 static void stub(uint32_t rva, const void* fn) {
@@ -272,12 +282,14 @@ static void on_the_game(const wchar_t* file) {
     field<int (*)()>(tomb::IFACE_QUIT) = [] { return g_quit; };
     field<int32_t>(tomb::IFACE_SAVE) = -1;
     field<int32_t>(tomb::IFACE_LEVEL) = -1;
+    field<int (*)()>(0x18) = [] { return g_number - 1; };   // which game it is
     mem<int32_t>(P->title_loaded) = 1;
     const void* nothing = reinterpret_cast<const void*>(+[] {});
     for (const uint32_t s : P->skipped) stub(s, nothing);
     stub(P->stats, nothing);
     stub(P->load, reinterpret_cast<const void*>(load));
     stub(P->play, reinterpret_cast<const void*>(play));
+    stub(P->read + READ_DECIDED, g_base + P->read_end);
     // The ring after its first instructions, which the mod's hook checks and keeps: I's have moved the stack.
     static constexpr uint8_t undo[] = {0x48, 0x83, 0xC4, 0x30, 0x5F, 0x5E, 0x5D};
     uint8_t* after = g_base + G->ring + G->ring_size;
@@ -369,10 +381,11 @@ static void on_the_game(const wchar_t* file) {
             CHECK(g_loaded == 3 && g_kept < 100 && (g_backs > 0) == menu && done == 0b11011);
             CHECK(mem<int32_t>(G->level_complete) == 0);
             start_game(2);
-            CHECK(g_loaded == 2 && g_start[G->small_medi] == G->kit.small_medi + one.level[14]);
+            CHECK(g_loaded == 2 && !g_same && g_start[G->small_medi] == G->kit.small_medi + one.level[14]);
         }
     CHECK(start_game(3, {.press_at = 2, .level = 2, .dead = true}) == 2 && g_kept <= 1 && mem<int32_t>(G->ring_close) == 0);
     start_game(2);
+    CHECK(!g_same);
     CHECK(start_game(3, {.press_at = 2, .level = 3, .menu = false}) != 3);    // (not completed: goes on)
     CHECK(g_kept >= 100);
     CHECK(start_game(2, {.press_at = 2, .level = 2}) == 2);                    // the one being played, from its beginning
@@ -401,7 +414,7 @@ static void on_the_game(const wchar_t* file) {
                     CHECK(a != b && b != c);
                 }
                 start_game(l);
-                CHECK(g_loaded == l && mem<int32_t>(G->level_timer) == 0);
+                CHECK(g_loaded == l && g_same && mem<int32_t>(G->level_timer) == 0);   // (here it is the one loaded, and quickly there)
                 CHECK(!poll() && !poll());
                 kept[mod] = g_start;
             }
@@ -507,6 +520,7 @@ static void on_the_game(const wchar_t* file) {
     const TrmlView& clock = g_views.at("clock");
     TrmlRect r = {};
     CHECK(clock.place(clock.user, 1920, 1080, &r) == 0);
+    CHECK(g_rows.at("clock_best").value == 1);       // (as before, until the player wants it otherwise)
     g_rows.at("clock_at").value = 1;
     field<int32_t>(tomb::IFACE_LEVEL) = 0;
     CHECK(clock.place(clock.user, 1920, 1080, &r) == 0);
@@ -556,6 +570,32 @@ static void on_the_game(const wchar_t* file) {
             fwrite(pix.data(), 4, pix.size(), out);
             fclose(out);
         }
+    }
+    // Without the best time: only the time, as large as before, and nothing else changes with the best time.
+    for (const int at : {1, 3, 5}) {
+        g_rows.at("clock_at").value = at;
+        TrmlRect both = {};
+        CHECK(clock.place(clock.user, 1920, 1080, &both) == 1);
+        const auto drawing = [&](const TrmlRect& q) {
+            std::vector<uint32_t> pix(static_cast<size_t>(q.w) * q.h);
+            const TrmlFrame f = {sizeof f, q.w, q.h, pix.data(), 1, GetTickCount64(), nullptr};
+            CHECK(clock.draw(clock.user, &f) == 1);
+            return pix;
+        };
+        const auto with = drawing(both);
+        g_rows.at("clock_best").value = 0;
+        CHECK(clock.place(clock.user, 1920, 1080, &r) == 1);
+        CHECK(r.w == both.w && r.x == both.x && r.h < both.h * 2 / 3 && (at < 4 ? r.y == both.y : r.y + r.h == both.y + both.h));
+        const auto alone = drawing(r);
+        const size_t row = static_cast<size_t>(r.w), last = row * (static_cast<size_t>(r.h) - 1);
+        size_t lit = 0;
+        for (size_t i = 0; i < alone.size(); ++i) lit += alone[i] >> 24 != 0;
+        CHECK(lit > 500 && std::equal(alone.begin(), alone.begin() + static_cast<ptrdiff_t>(row * (static_cast<size_t>(r.h) * 9 / 10)), with.begin()));
+        for (size_t i = 0; i < row; ++i) CHECK(!(alone[i] >> 24) && !(alone[last + i] >> 24));
+        mem<uint8_t>(G->plus) = 1;
+        CHECK(drawing(r) == alone);
+        mem<uint8_t>(G->plus) = 0;
+        g_rows.at("clock_best").value = 1;
     }
     // It moves for the bars that are there: at once, and back a while after they are gone.
     g_rows.at("clock_moves").value = 1;
