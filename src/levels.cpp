@@ -18,7 +18,7 @@
 #include "start.h"
 #include "text.h"
 
-TRML_MOD("levels", "Level Select", "0.5.1", "TR Mod Loader", TRML_GAME_TR1 | TRML_GAME_TR2 | TRML_GAME_TR3)
+TRML_MOD("levels", "Level Select", "0.5.2", "TR Mod Loader", TRML_GAME_TR1 | TRML_GAME_TR2 | TRML_GAME_TR3)
 
 namespace {
 
@@ -64,7 +64,9 @@ void key_when_dead() {
         ready = false;
         return;
     }
-    const bool is_down = GetAsyncKeyState(key) & 0x8000;
+    const auto down = [](int vk) { return (GetAsyncKeyState(vk) & 0x8000) != 0; };
+    const bool is_down = down(key & 255) && (!(key & TRML_CTRL) || down(VK_CONTROL)) && (!(key & TRML_SHIFT) || down(VK_SHIFT)) &&
+                         (!(key & TRML_ALT) || down(VK_MENU));
     if (ready && is_down) start::again();
     ready = !is_down;
 }
