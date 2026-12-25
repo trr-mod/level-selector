@@ -8,9 +8,8 @@ namespace start {
 
 struct Choice { int level; bool plus; kit::Resources resources; };
 
-// In mod_init; both are called on the game's thread. turn: often, also on the title screen. finished: a level was played to its
-// end, as a new game or New Game+, in so many ticks; not in a challenge. false: the mod cannot run.
-bool init(void (*turn)(), void (*finished)(int level, bool plus, int ticks));
+// In mod_init; turn is called on the game's thread, often, also on the title screen. false: the mod cannot run.
+bool init(void (*turn)());
 void ask(const Choice& c);                        // the game's thread
 void again();                                     // the same: the level being played, as the game itself does it after her death
 bool dead();                                      // the same: the passport is open after her death (no ticks, and no keys from the loader)

@@ -6,14 +6,10 @@
 
 #include <algorithm>
 #include <cstring>
-#include <fstream>
-#include <iterator>
 #include <map>
 #include <string>
 #include <vector>
 
-#include "../src/bars.h"
-#include "../src/best.h"
 #include "../src/games.h"
 #include "../src/items.h"
 #include "../src/kit.h"
@@ -33,12 +29,12 @@ static std::map<std::string, int> g_shows;           // how often a screen was a
 static TrmlTickFn g_tick = nullptr;
 static uint8_t* g_base = nullptr;
 static int g_number = 1;
-static std::string g_log;
+static std::string g_log, g_page;                    // the page's text under its title
 static const char* g_language = "en";
 static const TrmlHost kHost = {
     sizeof(TrmlHost), TRML_API,
     [](TrmlMod*, const char* t) { g_log += std::string(t) + "\n"; },
-    [](TrmlMod*, const char*, const char*, int32_t) { return 1; },
+    [](TrmlMod*, const char*, const char* t, int32_t) { g_page = t; return 1; },
     [](TrmlMod*, const TrmlRow* r) {
         if (r->id) g_rows[r->id] = {*r, r->value, r->unit ? r->unit : "", true, r->desc ? r->desc : ""};
         return 1;
@@ -58,8 +54,8 @@ static const TrmlHost kHost = {
     [](TrmlMod*, uint32_t rva, const uint8_t* expect, int32_t size, const void* fn, void** original) {
         return patch_entry(g_base + rva, expect, static_cast<size_t>(size), fn, original) ? 1 : 0;
     },
-    [](TrmlMod*, const char* en) { return !strcmp(g_language, "it") && !strcmp(en, "New game") ? "Nuova partita" : en; },
-    [](TrmlMod*, const char* id, const char* t) { g_rows.at(id).desc = t; return 1; }};
+    [](TrmlMod*, const char* en) { return strcmp(g_language, "it") || strcmp(en, "Levels completed:") ? en : "Livelli completati:"; },
+    [](TrmlMod*, const char* id, const char* t) { (*id ? g_rows.at(id).desc : g_page) = t; return 1; }};
 
 static void press(int level, const char* key = nullptr) {   // or the key of this row
     if (key) return g_rows.at(key).row.on_press(g_rows.at(key).row.user, key);
@@ -78,11 +74,13 @@ struct Places {
     uint32_t stats, load, play, title_loaded, inv_add, inv_count, objects, lara, ring_mode;
     int count, gun, ammo;                            // objects; the first gun after the pistols, its ammo: the others follow
     uint32_t read, read_end, same;                   // the reading of a level's file; its last instructions; whether it takes the level for the one loaded already
+    uint32_t level_timer;                            // int32: ticks played in this level
+    int completed;                                   // how it says that a level was played to its end, with its number
 };
 static constexpr Places PLACES[] = {
-    {0x42FB0, {0x8B2C0, 0x55230}, 0x487A0, 0x40F70, 0x174C0, 0x120DC0, 0x1F7D0, 0, 0x420DA0, 0x33E8E0, 0x108908, 191, 85, 89, 0x97900, 0x97DF8, 0x1C4540},
-    {0x75060, {0xBDB10, 0x86750}, 0x7DAF0, 0x6D9E0, 0x25840, 0x15F760, 0x3A650, 0x13FEDC, 0x45EF00, 0x37CA00, 0x142DA8, 265, 136, 143, 0xD3100, 0xD35F8, 0x2024A0},
-    {0xB1150, {0x10E290, 0xD0580}, 0xC4A50, 0xAEEE0, 0x3D170, 0x1B8D54, 0x4F2C0, 0x1933F8, 0x4C0D40, 0x3D6920, 0x196738, 376, 161, 169, 0x11A190, 0x11A638, 0x25C580}};
+    {0x42FB0, {0x8B2C0, 0x55230}, 0x487A0, 0x40F70, 0x174C0, 0x120DC0, 0x1F7D0, 0, 0x420DA0, 0x33E8E0, 0x108908, 191, 85, 89, 0x97900, 0x97DF8, 0x1C4540, 0x4F4BD0, 0x140},
+    {0x75060, {0xBDB10, 0x86750}, 0x7DAF0, 0x6D9E0, 0x25840, 0x15F760, 0x3A650, 0x13FEDC, 0x45EF00, 0x37CA00, 0x142DA8, 265, 136, 143, 0xD3100, 0xD35F8, 0x2024A0, 0x532D2C, 0x600},
+    {0xB1150, {0x10E290, 0xD0580}, 0xC4A50, 0xAEEE0, 0x3D170, 0x1B8D54, 0x4F2C0, 0x1933F8, 0x4C0D40, 0x3D6920, 0x196738, 376, 161, 169, 0x11A190, 0x11A638, 0x25C580, 0x594E28, 0x600}};
 static constexpr uint32_t READ_DECIDED = 0x9C;       // into it: it has decided that, and nothing is read yet
 static constexpr uint32_t START_TYPE = 0x344;       // of the exe's table
 static const Places* P;
@@ -120,7 +118,6 @@ struct Script {                                      // what the player does
     bool dead = false;                               // of a level: Lara is, and the passport is open
     int result = 0;                                  // of the level
     const char* key = nullptr;                       // instead of the button: this key's row
-    int time = 0;                                    // of the level, in ticks, as it ends
     bool own_again = false;                          // the game's own Restart Level is chosen, in the passport after her death
 };
 static Script g_do;
@@ -162,7 +159,6 @@ static int load(int level, int) {
     return 1;
 }
 static int play(int) {
-    if (g_do.time) mem<int32_t>(G->level_timer) = g_do.time;
     if (g_do.dead) return reinterpret_cast<int (*)(int)>(g_base + G->ring)(tomb::RING_DEAD);
     bool menu = false;
     g_kept = 0;
@@ -236,41 +232,10 @@ static void stub(uint32_t rva, const void* fn) {
     jump_to(g_base + rva, fn);
 }
 
-// The game's functions that draw the bars, after the instructions the mod's hooks keep: what those did to the stack is undone.
-static int64_t g_given[3];
-static int g_ammo = 0;                               // what the one of the ammo returns
-static void stub_bar(const tomb::Entry& e) {
-    static constexpr uint8_t undo_ammo[] = {0x48, 0x81, 0xC4, 0x88, 0, 0, 0}, undo_wide[] = {0x48, 0x81, 0xC4, 0xA0, 0, 0, 0, 0x5D},
-                             undo_enemy[] = {0x48, 0x83, 0xC4, 0x60, 0x5D};
-    const uint8_t* undo = e.size == 7 ? undo_ammo : e.size == 9 ? undo_wide : undo_enemy;
-    const uint32_t n = e.size == 7 ? sizeof undo_ammo : e.size == 9 ? sizeof undo_wide : e.size == 8 ? sizeof undo_enemy : 0, after = e.rva + e.size;
-    const auto drawn = +[](int64_t a, int64_t b, int64_t c) { g_given[0] = a; g_given[1] = b; g_given[2] = c; return g_ammo; };
-    stub(after + n, reinterpret_cast<const void*>(drawn));
-    DWORD old;
-    VirtualProtect(g_base + after, 16, PAGE_EXECUTE_READWRITE, &old);
-    memcpy(g_base + after, undo, n);
-}
-// A picture as the game draws it: the ammo first, then these bars (bit n: tomb::HEALTH...), then those of the big enemies.
-static void picture(uint32_t bars, uint32_t enemies = 0) {
-    const auto call = [](const tomb::Entry& e, int a, int b, int c) { return reinterpret_cast<int (*)(int, int, int)>(g_base + e.rva)(a, b, c); };
-    g_ammo = bars >> tomb::AMMO & 1;
-    CHECK(call(G->bars[tomb::AMMO].draw, 0, 0, 0) == g_ammo);
-    for (int i = 0; i < tomb::ENEMIES; ++i)
-        if (enemies >> i & 1) {
-            call(G->enemy_bar, 70, i, 1);
-            CHECK(g_given[0] == 70 && g_given[1] == i && g_given[2] == 1);
-        }
-    for (int i = 0; i < tomb::AMMO; ++i)
-        if (bars >> i & 1 && G->bars[i].draw.rva) {
-            call(G->bars[i].draw, 40 + i, 1, 0);
-            CHECK(g_given[0] == 40 + i && g_given[1] == 1);
-        }
-}
-
 static void on_the_game(const wchar_t* file) {
     P = &PLACES[g_number - 1];
     G = &tomb::game(uint32_t(1) << (g_number - 1));
-    CHECK(CopyFileW(file, L"game.dll", TRUE) && CreateDirectoryW(L"mods", nullptr));   // (the best times go beside it)
+    CHECK(CopyFileW(file, L"game.dll", TRUE));
     wchar_t path[MAX_PATH];
     GetFullPathNameW(L"game.dll", MAX_PATH, path, nullptr);
     g_base = reinterpret_cast<uint8_t*>(LoadLibraryW(path));
@@ -296,22 +261,27 @@ static void on_the_game(const wchar_t* file) {
     stub(G->ring + G->ring_size + (g_number == 1 ? sizeof undo : 0), reinterpret_cast<const void*>(ring));
     if (g_number == 1) memcpy(after, undo, sizeof undo);
 
-    for (const auto& b : G->bars) if (b.draw.rva) stub_bar(b.draw);
-    stub_bar(G->enemy_bar);
 
     CHECK(trml_mod_init(&kHost, nullptr) == 1);
     CHECK(g_rows.count("level_" + std::to_string(G->levels)) == 1 && !g_rows.count("level_" + std::to_string(G->levels + 1)));
-    for (int i = 1; i <= G->levels; ++i) CHECK(!g_rows.at("level_" + std::to_string(i)).enabled);
+    for (int i = 1; i <= G->levels; ++i) CHECK(!g_rows.at("level_" + std::to_string(i)).enabled && g_rows.at("level_" + std::to_string(i)).desc.empty());
+    CHECK(g_page == "Starts any level you have completed, from its beginning.");
+    const std::string about = g_page + "\nWhat you are playing is left without saving it.\n", count = " / " + std::to_string(G->levels);
 
     // The first time on the title screen: nothing completed, nothing starts.
     uint32_t& done = field<uint32_t>(tomb::IFACE_COMPLETED + 4 * static_cast<uint32_t>(g_number - 1));
     CHECK(title({.press_at = 1, .level = 2}) != 2);
     CHECK(g_shows["leave"] == 0);
+    CHECK(g_page == about + "Levels completed: 0" + count);
     done = 0b1011;
     CHECK(title({}) != 2);
     CHECK(g_rows.at("level_1").enabled && g_rows.at("level_2").enabled && !g_rows.at("level_3").enabled && g_rows.at("level_4").enabled);
-    CHECK(g_rows.at("done").text == "3 / " + std::to_string(G->levels));
-    CHECK(g_rows.at("level_1").desc == "PB\nNew game: -\nNew Game+: -" && g_rows.at("level_3").desc.find("once it has been completed") != std::string::npos);
+    CHECK(g_page == about + "Levels completed: 3" + count && !g_rows.count("done"));
+    CHECK(g_rows.at("level_1").desc.empty() && g_rows.at("level_3").desc.empty());
+    g_language = "it";                               // the game's language is changed: the same is said in the new one
+    CHECK(title({}) != 2 && g_page == about + "Livelli completati: 3" + count);
+    g_language = "en";
+    CHECK(title({}) != 2 && g_page == about + "Levels completed: 3" + count);
     CHECK(title({.press_at = 1, .level = 3}) != 3);
     field<uint32_t>(tomb::IFACE_COMPLETED + 4 * static_cast<uint32_t>(g_number % 3)) = 0xFFFFFFFF;   // another game's
     CHECK(title({}) != 2 && !g_rows.at("level_3").enabled);
@@ -408,13 +378,13 @@ static void on_the_game(const wchar_t* file) {
                 CHECK(g_kept < 100 && mem<int32_t>(G->level_complete) == 0 && field<uint32_t>(tomb::IFACE_CHALLENGE) == 0x33);
                 CHECK(mem<uint8_t>(G->plus) == plus);
                 own[mod].assign(entries, entries + all);
-                mem<int32_t>(G->level_timer) = 500;
+                mem<int32_t>(P->level_timer) = 500;
                 if (mod) {                           // the films before it: "back" is pressed and let go, until the level loads
                     const bool a = poll(), b = poll(), c = poll();
                     CHECK(a != b && b != c);
                 }
                 start_game(l);
-                CHECK(g_loaded == l && g_same && mem<int32_t>(G->level_timer) == 0);   // (here it is the one loaded, and quickly there)
+                CHECK(g_loaded == l && g_same && mem<int32_t>(P->level_timer) == 0);   // (here it is the one loaded, and quickly there)
                 CHECK(!poll() && !poll());
                 kept[mod] = g_start;
             }
@@ -458,210 +428,9 @@ static void on_the_game(const wchar_t* file) {
     Sleep(600);
     CHECK(leave.place(leave.user, 1920, 1080, nullptr) == 0);
 
-    // The best times: of a level played to its end, and nothing else.
-    const auto file_text = [] {
-        std::ifstream f("mods/levels/times.txt", std::ios::binary);
-        return std::string(std::istreambuf_iterator<char>(f), {});
-    };
-    const auto play_to_end = [](int level, int plus, Script how) {
-        mem<uint8_t>(G->plus) = field<uint8_t>(tomb::IFACE_PLUS) = static_cast<uint8_t>(plus);
-        start_game(level, how);
-    };
-    const int bonus = G->no_plus_first;
-    done = 0b111 | 1u << (bonus - 1);
-    title({});
-    CHECK(file_text().empty() && best::ticks(3, false) == 0 && best::ticks(3, true) == 0);
-    play_to_end(3, 0, {.time = 1000});
-    CHECK(best::ticks(3, false) == 1000 && best::ticks(3, true) == 0 && file_text().find("\r\n3 1000  0:33.3  ") != std::string::npos);
-    play_to_end(3, 0, {.time = 1200});
-    CHECK(best::ticks(3, false) == 1000);
-    play_to_end(3, 1, {.time = 1500});                                       // New Game+: its own, whatever the other is
-    CHECK(best::ticks(3, false) == 1000 && best::ticks(3, true) == 1500 && file_text().find("\r\n3+ 1500  0:50.0  ") != std::string::npos);
-    title({});
-    CHECK(g_rows.at("level_3").desc == "PB\nNew game: 0:33.3\nNew Game+: 0:50.0" && g_rows.at("level_2").desc == "PB\nNew game: -\nNew Game+: -");
-    g_language = "it";
-    title({});
-    CHECK(g_rows.at("level_3").desc == "PB\nNuova partita: 0:33.3\nNew Game+: 0:50.0");
-    g_language = "en";
-    play_to_end(bonus, 1, {.time = 200000});                                 // there is no New Game+ in the bonus levels
-    CHECK(best::ticks(bonus, false) == 200000 && best::ticks(bonus, true) == 0 && file_text().find("  1:51:06.6  ") != std::string::npos);
-    title({});
-    CHECK(g_rows.at("level_" + std::to_string(bonus)).desc == "PB\nNew game: 1:51:06.6");
-    play_to_end(3, 0, {.time = 900});
-    CHECK(best::ticks(3, false) == 900 && best::ticks(3, true) == 1500);
-    for (const int plus : {0, 1}) {                  // started again, left for another, a challenge, home, quit
-        play_to_end(3, plus, {.press_at = 1, .key = "again", .time = 100});
-        play_to_end(3, plus, {.press_at = 1, .level = 2, .time = 100});
-        title({.turns = 1});
-        field<uint32_t>(tomb::IFACE_CHALLENGE) = 1;
-        play_to_end(3, plus, {.time = 100});
-        field<uint32_t>(tomb::IFACE_CHALLENGE) = 0;
-        play_to_end(0, plus, {.time = 100});
-        play_to_end(3, plus, {.result = g_number == 1 ? 0x100 : 0x500, .time = 100});
-        CHECK(best::ticks(2, plus) == 0 && best::ticks(1, plus) == 0);
-    }
-    CHECK(best::ticks(3, false) == 900 && best::ticks(3, true) == 1500);
-    best::open(L"mods\\levels", tomb::TR3_LEVELS, G->levels);               // (as at the next start)
-    CHECK(best::ticks(3, false) == 900 && best::ticks(3, true) == 1500 && best::ticks(bonus, false) == 200000 && best::ticks(1, false) == 0);
-    std::ofstream("mods/levels/times.txt", std::ios::binary) << "; 4 10\nnothing\n99 5\n-1 5\n5 -7\n4+\n1+ 70  0:02.3  x\n\n2 450";   // (0.3 wrote no +)
-    best::open(L"mods\\levels", tomb::TR3_LEVELS, G->levels);
-    CHECK(best::ticks(2, false) == 450 && best::ticks(2, true) == 0 && best::ticks(1, true) == 70 && best::ticks(1, false) == 0);
-    for (const int l : {3, 4, 5}) CHECK(best::ticks(l, false) == 0 && best::ticks(l, true) == 0);
-    {   // a file that cannot be read is not written over
-        const HANDLE h = CreateFileW(L"mods\\levels\\times.txt", GENERIC_READ, 0, nullptr, OPEN_EXISTING, 0, nullptr);
-        best::open(L"mods\\levels", tomb::TR3_LEVELS, G->levels);
-        CloseHandle(h);
-        best::add(1, false, 5);
-        CHECK(file_text().find("2 450") != std::string::npos);
-        best::open(L"mods\\levels", tomb::TR3_LEVELS, G->levels);
-    }
-
-    // The clock.
-    const TrmlView& clock = g_views.at("clock");
-    TrmlRect r = {};
-    CHECK(clock.place(clock.user, 1920, 1080, &r) == 0);
-    CHECK(g_rows.at("clock_best").value == 1);       // (as before, until the player wants it otherwise)
-    g_rows.at("clock_at").value = 1;
-    field<int32_t>(tomb::IFACE_LEVEL) = 0;
-    CHECK(clock.place(clock.user, 1920, 1080, &r) == 0);
-    field<int32_t>(tomb::IFACE_LEVEL) = 2;
-    mem<int32_t>(G->level_timer) = (12 * 60 + 34) * 30 + 15;
-    mem<uint8_t>(G->plus) = 0;
-    for (int at = 1; at < 7; ++at) {
-        g_rows.at("clock_at").value = at;
-        CHECK(clock.place(clock.user, 1920, 1080, &r) == 1);
-        CHECK(r.x > 0 && r.y > 0 && r.x + r.w < 1920 && r.y + r.h < 1080);
-        CHECK((r.y < 540) == (at < 4) && (at % 3 == 1 ? r.x < 100 : at % 3 == 2 ? abs(2 * r.x + r.w - 1920) < 3 : r.x + r.w > (at == 3 ? 1600 : 1820)));
-        for (const uint8_t graphics : {0, 1}) {      // what the game writes there itself, in its lines, is not covered
-            field<uint8_t>(tomb::IFACE_FLAGS) = graphics;
-            CHECK(clock.place(clock.user, 1920, 1080, &r) == 1);
-            // Where the bars end; the ammo is written lower, or, in III with the old graphics, at the bottom of the screen.
-            static constexpr double RIGHT[3][2] = {{31, 17}, {31, 17}, {59, 31}}, LEFT[3] = {17, 17, 31}, AMMO[3] = {48, 48, 56};
-            if (at == 1 && graphics) CHECK(r.y > LEFT[g_number - 1] * 4.5);
-            if (at == 1 && graphics) CHECK(r.y < (LEFT[g_number - 1] + 5) * 4.5);
-            if (at == 3) CHECK(r.y > RIGHT[g_number - 1][graphics] * 4.5 && r.y < (RIGHT[g_number - 1][graphics] + 5) * 4.5);
-            if (at == 3) CHECK(g_number == 3 && !graphics ? r.x + r.w > 1820 : r.x + r.w < 1920 - (AMMO[g_number - 1] + 6) * 4.5);
-            if (at == 5) CHECK(r.y + r.h < 218 * 4.5);
-        }
-        std::vector<uint32_t> pix(static_cast<size_t>(r.w) * r.h);
-        TrmlFrame f = {sizeof f, r.w, r.h, pix.data(), 1, GetTickCount64(), nullptr};
-        CHECK(clock.draw(clock.user, &f) == 1);
-        size_t lit = 0, edge = 0;
-        for (int y = 0; y < r.h; ++y)
-            for (int x = 0; x < r.w; ++x) {
-                const bool on = pix[static_cast<size_t>(y) * r.w + x] >> 24;
-                lit += on;
-                edge += on && (y == 0 || y == r.h - 1 || x == 0 || x == r.w - 1);
-            }
-        CHECK(lit > 500 && !edge);
-        f.fresh = 0;
-        CHECK(clock.draw(clock.user, &f) == 0);
-        const auto normal = pix;                     // the best time is that of what is being played
-        mem<uint8_t>(G->plus) = 1;
-        CHECK(clock.draw(clock.user, &f) == 1 && pix != normal);
-        mem<uint8_t>(G->plus) = 0;
-        CHECK(clock.draw(clock.user, &f) == 1 && pix == normal);
-        if (at > 3) continue;
-        BITMAPFILEHEADER h = {0x4D42, static_cast<DWORD>(54 + pix.size() * 4), 0, 0, 54};   // (to look at)
-        BITMAPINFOHEADER i = {40, r.w, -r.h, 1, 32, 0, 0, 0, 0, 0, 0};
-        if (FILE* out = fopen(at == 1 ? "clock-left.bmp" : at == 2 ? "clock.bmp" : "clock-right.bmp", "wb")) {
-            fwrite(&h, sizeof h, 1, out);
-            fwrite(&i, sizeof i, 1, out);
-            fwrite(pix.data(), 4, pix.size(), out);
-            fclose(out);
-        }
-    }
-    // Without the best time: only the time, as large as before, and nothing else changes with the best time.
-    for (const int at : {1, 3, 5}) {
-        g_rows.at("clock_at").value = at;
-        TrmlRect both = {};
-        CHECK(clock.place(clock.user, 1920, 1080, &both) == 1);
-        const auto drawing = [&](const TrmlRect& q) {
-            std::vector<uint32_t> pix(static_cast<size_t>(q.w) * q.h);
-            const TrmlFrame f = {sizeof f, q.w, q.h, pix.data(), 1, GetTickCount64(), nullptr};
-            CHECK(clock.draw(clock.user, &f) == 1);
-            return pix;
-        };
-        const auto with = drawing(both);
-        g_rows.at("clock_best").value = 0;
-        CHECK(clock.place(clock.user, 1920, 1080, &r) == 1);
-        CHECK(r.w == both.w && r.x == both.x && r.h < both.h * 2 / 3 && (at < 4 ? r.y == both.y : r.y + r.h == both.y + both.h));
-        const auto alone = drawing(r);
-        const size_t row = static_cast<size_t>(r.w), last = row * (static_cast<size_t>(r.h) - 1);
-        size_t lit = 0;
-        for (size_t i = 0; i < alone.size(); ++i) lit += alone[i] >> 24 != 0;
-        CHECK(lit > 500 && std::equal(alone.begin(), alone.begin() + static_cast<ptrdiff_t>(row * (static_cast<size_t>(r.h) * 9 / 10)), with.begin()));
-        for (size_t i = 0; i < row; ++i) CHECK(!(alone[i] >> 24) && !(alone[last + i] >> 24));
-        mem<uint8_t>(G->plus) = 1;
-        CHECK(drawing(r) == alone);
-        mem<uint8_t>(G->plus) = 0;
-        g_rows.at("clock_best").value = 1;
-    }
-    // It moves for the bars that are there: at once, and back a while after they are gone.
-    g_rows.at("clock_moves").value = 1;
-    const auto top = [&] { return clock.place(clock.user, 1920, 1080, &r) == 1 ? r.y : -1; };
-    const auto drawn = [&](uint32_t bars, uint32_t enemies = 0) { picture(bars, enemies); picture(bars, enemies); return top(); };
-    const auto line = [](double n) { return static_cast<int>(n * 4.5); };
-    constexpr uint32_t HEALTH = 1, AIR = 2, DASH = 4, COLD = 8, AMMO = 16;
-    constexpr int EDGE = 32;                         // 3% of 1080
-    for (const uint8_t graphics : {1, 0}) {
-        field<uint8_t>(tomb::IFACE_FLAGS) = graphics;
-        g_rows.at("clock_at").value = 3;
-        drawn(0);
-        Sleep(750);
-        CHECK(top() == EDGE);
-        const int health = drawn(HEALTH);
-        CHECK(health > line(17) && health < line(22));
-        picture(0);
-        CHECK(top() == health);                      // (the picture before had it; then it waits)
-        picture(0);
-        CHECK(top() == health);
-        Sleep(300);
-        CHECK(top() == health && drawn(HEALTH) == health);
-        drawn(0);
-        Sleep(500);
-        CHECK(top() == health);
-        Sleep(250);
-        CHECK(top() == EDGE);
-        const int air = drawn(HEALTH | AIR);
-        CHECK(graphics ? air == health : air > line(31) && air < line(36));
-        const int ammo = drawn(HEALTH | AMMO), where = g_number == 2 && !graphics ? 54 : g_number == 3 ? 54 : 40;
-        if (g_number == 3 && !graphics) CHECK(ammo == air);   // (it is elsewhere on the screen; still kept from the air)
-        else CHECK(ammo > line(where) && ammo < line(where + 5));
-        if (g_number == 3) {
-            g_rows.at("clock_at").value = 2;
-            top();
-            g_rows.at("clock_at").value = 3;
-            const int dash = drawn(HEALTH | DASH), cold = drawn(HEALTH | DASH | COLD);
-            CHECK(dash > line(graphics ? 31 : 45) && dash < line(graphics ? 36 : 50));
-            CHECK(graphics ? cold == dash : cold > line(59) && cold < line(64));
-        }
-        g_rows.at("clock_at").value = 1;             // the other corner: chosen now, so without waiting
-        CHECK(drawn(HEALTH | AMMO | DASH) == EDGE);
-        const int left = drawn(HEALTH | AIR);
-        CHECK(graphics ? left > line(17) && left < line(22) : left == EDGE);
-        if (g_number == 3) CHECK(graphics ? drawn(COLD) > line(31) : drawn(COLD) == EDGE);
-        g_rows.at("clock_at").value = 5;
-        CHECK(drawn(HEALTH | AIR | AMMO) + r.h == 1080 - EDGE);
-        CHECK(drawn(0, 1) + r.h < line(218) && r.y + r.h > line(213));
-        CHECK(drawn(0, 0b101) + r.h < line(190) && r.y + r.h > line(185));
-        for (const int at : {2, 4, 6}) {             // nothing of the game's is there
-            g_rows.at("clock_at").value = at;
-            const int still = drawn(0);
-            CHECK(drawn(31, 15) == still && (at == 2 ? still == EDGE : still + r.h == 1080 - EDGE));
-        }
-    }
-    field<uint8_t>(tomb::IFACE_FLAGS) = 1;
-    g_rows.at("clock_at").value = 3;
-    g_rows.at("clock_moves").value = 0;              // fixed: whatever is there
-    drawn(0);
-    const int fixed = top();
-    CHECK(drawn(31) == fixed && fixed > line(g_number == 3 ? 31 : 17) && r.x + r.w < 1920 - line(53));
-    g_rows.at("clock_moves").value = 1;
-    CHECK(drawn(0) == EDGE && r.x + r.w == 1920 - EDGE);
-    bars::init();                                    // refused, as another mod is there already (this one): then as if it were fixed
-    CHECK(drawn(0) == fixed);
-    g_rows.at("clock_moves").value = 0;
+    // A level played to its end is that for the game too, which HUD Enchanted waits for: its answer goes through as it is.
+    done = (1u << G->levels) - 1;
+    for (int l = 1; l <= G->levels; ++l) CHECK(start_game(l) == (P->completed | l));
     CHECK(g_polls > 0 && g_log.find("not started") == std::string::npos);
 
     // How much a box of ammo brings, and a gun, in the game itself.

@@ -22,7 +22,6 @@ StartFn g_start = nullptr;
 RingFn g_ring = nullptr;
 ModifyFn g_modify = nullptr;
 void (*g_turn)() = nullptr;
-void (*g_finished)(int level, bool plus, int ticks) = nullptr;
 
 // All of it belongs to the game's thread.
 Choice g_choice = {};
@@ -129,8 +128,6 @@ int start_hook(int level, int type) {
         trml::log("starting level %d: %s, resources %d", level, g_choice.plus ? "New Game+" : "new game", static_cast<int>(g_choice.resources));
     }
     const int next = g_start(level, type);
-    if (g_state != ASKED && (next & ~g.level_mask) == g.level_done && !(field<uint32_t>(tomb::IFACE_CHALLENGE) & 1))
-        g_finished(next & g.level_mask, tomb::is_plus(next & g.level_mask), at<int32_t>(g.level_timer));
     // (Whatever comes next, also "quit", which II and III say when the ring was closed above. The exe knows if it really ends.)
     if (g_state != ASKED || field<int (*)()>(tomb::IFACE_QUIT)()) return next;
     if (g_again) return go_again();
@@ -169,10 +166,9 @@ void modify_hook(int level) {
 
 }  // namespace
 
-bool init(void (*turn)(), void (*finished)(int level, bool plus, int ticks)) {
+bool init(void (*turn)()) {
     const tomb::Game& g = *tomb::now;
     g_turn = turn;
-    g_finished = finished;
     const auto hook = [](uint32_t rva, const uint8_t* bytes, int size, const void* fn, void** original) {
         return trml::detail::host->hook(trml::detail::self, rva, bytes, size, fn, original) != 0;
     };

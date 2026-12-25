@@ -3,7 +3,7 @@ SHELL := cmd.exe
 CXX   := x86_64-w64-mingw32-clang++
 FLAGS := -std=c++20 -O2 -Wall -Wextra -fms-extensions -DUNICODE -D_UNICODE -MMD -MP
 LINK  := -static -s -Wl,--gc-sections,--no-insert-timestamp
-LIBS  := -lversion -lgdiplus -lgdi32 -luser32
+LIBS  := -lversion -luser32
 SRC   := $(patsubst src/%.cpp,build/obj/src/%.o,$(wildcard src/*.cpp))
 
 .PHONY: all tests
