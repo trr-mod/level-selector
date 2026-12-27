@@ -28,7 +28,7 @@ Choice g_choice = {};
 bool g_again = false;                             // not a choice: the level being played, from its beginning
 bool g_films = false;                             // the films before it are skipped, they have just been seen
 enum { IDLE, ASKED, NEXT } g_state = IDLE;        // ASKED: what runs now is to end; NEXT: the game will start the level now
-ULONGLONG g_asked = 0, g_ticked = 0, g_polled = 0;
+ULONGLONG g_asked = 0, g_ticked = 0;
 int g_ring_mode = -1;                             // of the inventory while it is open; -1: it is not
 int g_stripped = 0;                               // the level being played that starts with the pistols only, also when started again
 
@@ -39,6 +39,14 @@ template <class T> T& field(uint32_t offset) { return *reinterpret_cast<T*>(tabl
 
 std::atomic<PollFn> g_poll{nullptr}, g_first_poll{nullptr};
 
+// What runs now is to end. true: it is the title screen.
+bool end_it() {
+    const bool title = g_ring_mode == tomb::RING_TITLE;
+    if (title || g_ring_mode == tomb::RING_DEAD) at<int32_t>(tomb::now->ring_close) = 1;
+    if (!title) at<int32_t>(tomb::now->level_complete) = 1;
+    return title;
+}
+
 uint32_t poll_hook(void* block, int demo) {
     // The loader wraps the same entry, and again when it finds this one there: the second time round goes straight on.
     static int depth = 0;
@@ -47,7 +55,6 @@ uint32_t poll_hook(void* block, int demo) {
     uint32_t f = g_poll.load()(block, demo);
     --depth;
     const ULONGLONG now = GetTickCount64();
-    g_polled = now;
     g_turn();
     static bool down = false;
     if (g_films) {
@@ -61,16 +68,16 @@ uint32_t poll_hook(void* block, int demo) {
         trml::log("level %d not started: the game did not get to it within 10 seconds", g_choice.level);
         return f;
     }
-    const bool title = g_ring_mode == tomb::RING_TITLE;
-    if (title || g_ring_mode == tomb::RING_DEAD) at<int32_t>(tomb::now->ring_close) = 1;
-    if (!title) at<int32_t>(tomb::now->level_complete) = 1;
+    const bool title = end_it();
     // (Not in the middle of a level: there it opens the inventory, and the level ends by itself at the next tick.)
     down = !down && (title || now - g_ticked > 250);
     return down ? f | tomb::IN_BACK : f & ~tomb::IN_BACK;
 }
 
+// Always, not only when it seems to have fallen out: the entry is one for the three games, and after going to another and back the
+// loader of this one calls what that one has put there, but not this any more. Being in it twice does no harm.
 void wrap_poll() {
-    if (!table() || GetTickCount64() - g_polled < 1000) return;
+    if (!table()) return;
     auto* slot = reinterpret_cast<void* volatile*>(table() + tomb::IFACE_POLL);
     void* cur = *slot;
     if (!cur || cur == reinterpret_cast<void*>(&poll_hook)) return;
@@ -164,6 +171,13 @@ void modify_hook(int level) {
     if (level && level == g_stripped) kit::strip(*tomb::now, entry(level));   // (new games of II and III start with more)
 }
 
+void begin() {
+    g_state = ASKED;
+    g_asked = g_ticked = GetTickCount64();        // (as good as a tick: in a level the next one ends it, with no menu to leave)
+    wrap_poll();
+    end_it();
+}
+
 }  // namespace
 
 bool init(void (*turn)()) {
@@ -182,9 +196,8 @@ void ask(const Choice& c) {
     g_choice = c;
     if (!tomb::has_plus(c.level)) g_choice.plus = false;   // (the game does not count it there)
     g_again = false;
-    g_state = ASKED;
-    g_asked = g_ticked = GetTickCount64();        // (as good as a tick: in a level the next one ends it, with no menu to leave)
-    if (g_ring_mode != tomb::RING_TITLE) at<int32_t>(tomb::now->level_complete) = 1;
+    begin();
+    trml::log("level %d chosen", c.level);
 }
 
 void again() {
@@ -193,9 +206,7 @@ void again() {
     if (level < 1 || level > tomb::now->levels) return;   // (not at home)
     g_choice.level = level;
     g_again = true;
-    g_state = ASKED;
-    g_asked = g_ticked = GetTickCount64();
-    at<int32_t>(tomb::now->level_complete) = 1;
+    begin();
 }
 
 bool dead() { return g_ring_mode == tomb::RING_DEAD; }

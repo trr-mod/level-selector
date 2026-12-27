@@ -110,6 +110,23 @@ static void loader_wraps() {
     g_loader_poll = slot;
     slot = loader_poll;
 }
+// The player goes to another of the three games and comes back: its loader wraps the same entry, and this one's finds that one there.
+// Meanwhile what this game had put there is called too, through it.
+static PollFn g_other_poll;
+static uint32_t other_loader(void* b, int d) { return g_other_poll(b, d); }
+static void another_game_and_back() {
+    PollFn& slot = field<PollFn>(tomb::IFACE_POLL);
+    loader_wraps();
+    g_other_poll = slot;
+    slot = other_loader;
+    for (int i = 0; i < 3; ++i) slot(nullptr, 0);
+    loader_wraps();
+}
+// The loader has read the entry just before the mod wraps it, and writes it just after: the mod is not called any more.
+static void loader_was_faster() {
+    g_loader_poll = g_loader_first;
+    field<PollFn>(tomb::IFACE_POLL) = loader_poll;
+}
 
 struct Script {                                      // what the player does
     int turns = 3;                                   // of the ring or the level, if nothing ends it
@@ -118,6 +135,7 @@ struct Script {                                      // what the player does
     bool dead = false;                               // of a level: Lara is, and the passport is open
     int result = 0;                                  // of the level
     const char* key = nullptr;                       // instead of the button: this key's row
+    bool lost = false;                               // the mod is out of the poll when it is pressed
     bool own_again = false;                          // the game's own Restart Level is chosen, in the passport after her death
 };
 static Script g_do;
@@ -138,6 +156,7 @@ static int ring(int mode) {
     g_kept = 0;
     for (int i = 0; i < g_do.turns || g_do.press_at >= 0; ++i) {
         poll();
+        if (i == g_do.press_at && g_do.lost) loader_was_faster();
         if (i == g_do.press_at) press(g_do.level, g_do.key);
         if (mem<int32_t>(G->ring_close)) break;
         if (i > g_do.press_at && ++g_kept > 5) break;
@@ -173,6 +192,7 @@ static int play(int) {
         const bool back = poll();
         if (i == g_do.press_at) {
             menu = g_do.menu;
+            if (g_do.lost) loader_was_faster();
             press(g_do.level, g_do.key);
         }
         if (menu) {
@@ -268,6 +288,8 @@ static void on_the_game(const wchar_t* file) {
     CHECK(g_page == "Starts any level you have completed, from its beginning.");
     const std::string about = g_page + "\nWhat you are playing is left without saving it.\n", count = " / " + std::to_string(G->levels);
 
+    loader_wraps();                                  // (a moment after the game starts, long before the title screen)
+
     // The first time on the title screen: nothing completed, nothing starts.
     uint32_t& done = field<uint32_t>(tomb::IFACE_COMPLETED + 4 * static_cast<uint32_t>(g_number - 1));
     CHECK(title({.press_at = 1, .level = 2}) != 2);
@@ -359,6 +381,21 @@ static void on_the_game(const wchar_t* file) {
     CHECK(start_game(3, {.press_at = 2, .level = 3, .menu = false}) != 3);    // (not completed: goes on)
     CHECK(g_kept >= 100);
     CHECK(start_game(2, {.press_at = 2, .level = 2}) == 2);                    // the one being played, from its beginning
+    start_game(2);
+
+    // The mod has fallen out of the poll, and does not know: what is chosen is started all the same, and at once.
+    for (int i = 0; i < 2; ++i) {
+        another_game_and_back();
+        CHECK(title({.press_at = 2, .level = 2}) == 2 && g_kept <= 1);
+        start_game(2);
+        CHECK(g_loaded == 2 && !g_same);
+    }
+    CHECK(title({.press_at = 2, .level = 4, .lost = true}) == 4 && g_kept <= 1);
+    CHECK(start_game(4, {.press_at = 2, .level = 2, .menu = true, .lost = true}) == 2 && g_kept < 100);
+    CHECK(start_game(2, {.press_at = 2, .level = 1, .lost = true}) == 1 && g_kept < 100);
+    CHECK(start_game(1, {.press_at = 2, .level = 2, .dead = true, .lost = true}) == 2 && g_kept <= 1);
+    CHECK(start_game(2, {.press_at = 2, .menu = true, .key = "again", .lost = true}) == 2 && g_kept < 100);
+    CHECK(start_game(2, {.press_at = 2, .dead = true, .key = "again", .lost = true}) == 2 && g_kept <= 1);
     start_game(2);
 
     // The key that starts the level again: the same as the game's own Restart Level, byte for byte, in every level.

@@ -14,7 +14,7 @@
 #include "names.h"
 #include "start.h"
 
-TRML_MOD("levels", "Level Select", "0.9", "TR Mod Loader", TRML_GAME_TR1 | TRML_GAME_TR2 | TRML_GAME_TR3)
+TRML_MOD("levels", "Level Select", "0.9.1", "TR Mod Loader", TRML_GAME_TR1 | TRML_GAME_TR2 | TRML_GAME_TR3)
 
 namespace {
 
@@ -32,8 +32,8 @@ bool open(int level) { return start::completed() >> (level - 1) & 1; }
 // The menu closes when a screen of a mod opens: this one shows nothing, and is gone at once.
 std::atomic<ULONGLONG> pressed{0};
 bool leave_ready() { return GetTickCount64() - pressed < 500; }
-bool leave_draw(const TrmlFrame& f) {
-    if (f.now_ms - pressed.load() > 100) trml::show("leave", false);
+bool leave_draw(const TrmlFrame&) {               // (its now_ms may be from just before the press)
+    if (GetTickCount64() - pressed > 100) trml::show("leave", false);
     return false;
 }
 

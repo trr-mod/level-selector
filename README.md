@@ -4,7 +4,7 @@ Fa partire dall'inizio uno qualsiasi dei livelli già completati, scegliendolo d
 quello normale, e dopo si va avanti con il successivo. Si può scegliere tra nuova partita e Nuova partita + e quanto avere
 nello zaino. È una mod per TR Mod Loader e **Tomb Raider I-III Remastered**.
 
-Versione 0.9.
+Versione 0.9.1.
 
 ## Giochi
 
