@@ -2,20 +2,21 @@
 
 Start any level you have completed from its beginning, whenever you like, in **Tomb Raider I-III Remastered**. Unlike in Challenge Mode it is the
 normal level, and the next one follows. You choose between a new game and New Game+, and how much Lara carries. A mod for
-[TR Mod Loader](../../../tr-mod-loader).
+[TR Mod Loader](https://github.com/trr-mod/loader).
 
 <p align="center"><img src="docs/levels.gif" width="720" alt="Choosing Lost Valley in the page Level Selector: the level starts"></p>
 
 Version 1.0.0. For the Steam build 25209630 of the game, on Windows.
 
-**[Download](../../releases/latest)** · [Install](#install) · [Use](#use) · [Resources](#resources) · [Restart the level](#restart-the-level)
+**[Download](https://github.com/trr-mod/level-selector/releases/latest)** · [Install](#install) · [Use](#use) · [Resources](#resources) · [Restart the level](#restart-the-level)
 
 ## Install
 
-You need [TR Mod Loader](../../../tr-mod-loader) **1.0.0 or later** first. Then, with the game closed:
+You need [TR Mod Loader](https://github.com/trr-mod/loader) **1.0.0 or later** first. Then, with the game closed:
 
-1. Download the zip from [Releases](../../releases/latest) and extract it anywhere but in the game's folder.
-2. Copy what is in `dist\1` into the game's folder `1` for Tomb Raider I, `dist\2` into `2` for II, `dist\3` into `3` for III. `level-selector.dll` ends up
+1. Download the zip from [Releases](https://github.com/trr-mod/level-selector/releases/latest) and extract it anywhere but in the game's folder.
+2. Copy what is in `dist\1` into the game's folder `1` for Tomb Raider I, `dist\2` into `2` for II, `dist\3` into `3` for III.
+   `level-selector.dll` ends up
    in `mods`.
 3. Start the game, press F11, open **Loader and mods** and switch on `level-selector.dll`.
 4. Start the game again.
@@ -38,7 +39,7 @@ Press F11, on the title screen or while you play, and open the page **Level Sele
 
 The completed levels are those the game itself keeps for Challenge Mode. Starting a level does not mark anything as completed.
 
-For a clock and your best times there is another mod, [HUD Enhanced](../../../tr-mod-hud).
+For a clock and your best times there is another mod, [HUD Enhanced](https://github.com/trr-mod/hud-enhanced).
 
 ## Resources
 
@@ -71,7 +72,8 @@ What Lara has then:
 
 - **in a game started from this page**, what *Resources* says at that moment, also in the levels that follow the first one. It is the same with the
   passport's own "restart level";
-- **in any other**, what she had at the beginning of the level, as in the game itself. It is so also once you have been back to the title screen, or have
+- **in any other**, what she had at the beginning of the level, as in the game itself. It is so also once you have been back to the title
+  screen, or have
   loaded a saved game;
 - if you change *Resources* while you play, it counts from then on, whatever the game was started from. In a challenge it never does.
 
@@ -92,10 +94,16 @@ All you need is PowerShell 7.
     .\build.ps1          # makes level-selector.dll in dist\1\mods, dist\2\mods and dist\3\mods
     .\build.ps1 -Test    # makes it and runs the tests
 
-The compiler is the one of `tr-mod-loader`, if that repository is in the folder beside this one and already has it. Otherwise it is downloaded
-into `.toolchain\` (about 180 MB, 700 on disk). It installs nothing: to get rid of it, delete the folder.
+The first time, the compiler is downloaded into `.toolchain\` (about 180 MB, 700 on disk). It installs nothing: to get rid of it, delete the folder.
 
-The tests start every level on the code of a copy of the three games that is never started. `src\items.h`, with what is in each level, is made by `tools\items.py` (Python 3) from the game's files: `python tools\items.py "<the game's folder>" > src\items.h`. The game's folder is only read. What needs the game, or `tr-mod-loader` built beside this repository, is skipped if it is not there.
+The loader's repository is not needed to build. If it is beside this one, in a folder called exactly `tr-mod-loader`, its compiler is used when it
+already has it, and once it is built the tests that need it run too:
+
+    git clone https://github.com/trr-mod/loader tr-mod-loader
+
+The tests start every level on the code of a copy of the three games that is never started. `src\items.h`, with what is in each level, is
+made by `tools\items.py` (Python 3) from the game's files: `python tools\items.py "<the game's folder>" > src\items.h`. The game's folder is
+only read. What needs the game is skipped if it is not there.
 
 `sdk\` is a copy of the loader's. To update it, with the two repositories side by side: `.\tools\update-sdk.ps1`. A mod built with a newer SDK than
 the loader installed does not start, and the menu says so.
