@@ -2,7 +2,6 @@
 // SHA-256 979990f9...1687, tomb2.dll with c91e8fe7...3d1a, tomb3.dll with 067a1861...2e30; the loader starts no mod with any other.
 #pragma once
 #include <cstdint>
-#include <initializer_list>
 
 #include "../sdk/trml.h"
 
@@ -17,15 +16,17 @@ constexpr uint32_t IFACE_SAVE       = 0x358;      // int32: the saved game to lo
 constexpr uint32_t IFACE_OUTFIT     = 0xA90;      // uint8: the outfit chosen for a challenge
 constexpr uint32_t IFACE_CHALLENGE  = 0xA94;      // uint32: bit 0 a challenge is on, bit 4 another flag of it; the rest is not touched
 constexpr uint32_t IFACE_COMPLETED  = 0xAA8;      // uint32[3], a game each: bit n = level n + 1 was completed. Challenge Mode's own
-constexpr uint32_t IFACE_LOADED     = 0xAEC;      // int32: the game of the level loaded last, -1 none; then whether as a challenge, and in what outfit. With all of that
-                                                  // and IFACE_LEVEL as they are now the game keeps the original graphics' textures it has, instead of loading the level's
+// int32: the game of the level loaded last, -1 none; then whether as a challenge, and in what outfit. With all of that and IFACE_LEVEL as
+// they are now the game keeps the original graphics' textures it has, instead of loading the level's.
+constexpr uint32_t IFACE_LOADED     = 0xAEC;
 constexpr uint32_t CHALLENGE_BITS   = 0x11;
 
 constexpr uint32_t IN_BACK   = 0x200000;          // of the poll's result: out of a menu, past a film
 constexpr int RING_TITLE     = 1;                 // the inventory's modes: on the title screen
 constexpr int RING_DEAD      = 5;                 // and after Lara's death: the passport, which cannot be left with "back"
-constexpr int PASSPORT_NEW   = 1;                 // the passport's page that starts a level
-constexpr int START_NORMAL   = 1;
+constexpr int PASSPORT_NEW   = 1;                 // the passport's page that starts a level; after her death: the same one again
+constexpr int START_NORMAL   = 1, START_SAVED = 2;   // the types of II and III
+constexpr int SAVED_LEVEL    = 25;                // in I it is a level's number that says it: the saved game that has just been read
 
 // What Lara starts a level with: an entry per level. Ammo is uint16, shots and not boxes, also without the gun; the rest is uint8.
 constexpr uint16_t GOT_LEVEL = 1, GOT_PISTOLS = 2;

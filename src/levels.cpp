@@ -1,10 +1,11 @@
-// Level Select: a page in the loader's menu with a button for each level of the game, for the levels already completed, and how to
+// Level Selector: a page in the loader's menu with a button for each level of the game, for the levels already completed, and how to
 // start them: as a new game or New Game+, with little or much in the backpack. A key to start the one being played again.
 #include <windows.h>
 
 #include <algorithm>
 #include <array>
 #include <atomic>
+#include <cstdio>
 #include <iterator>
 #include <string>
 #include <utility>
@@ -14,7 +15,7 @@
 #include "names.h"
 #include "start.h"
 
-TRML_MOD("levels", "Level Select", "1.0.0", "TR Mod Loader", TRML_GAME_TR1 | TRML_GAME_TR2 | TRML_GAME_TR3)
+TRML_MOD("level_selector", "Level Selector", "1.0.0", "TR Mod Loader", TRML_GAME_TR1 | TRML_GAME_TR2 | TRML_GAME_TR3)
 
 namespace {
 
@@ -100,14 +101,16 @@ bool mod_init(trml::Mod& mod) {
     tomb::now = &g;
     tomb::base = trml::game_base();
 
-    mod.page("Level Select", ABOUT);
+    mod.page("Level Selector", ABOUT);
     new_game = mod.choice("game", "Start as", {"New game", "New Game+"}, 0,
                           {.desc = "How a level chosen here is started. The bonus levels are always a new game."});
     resources = mod.choice("resources", "Resources", {"Minimum", "Normal", "Maximum"}, 1,
                            {.desc = "Minimum: only the pistols. Normal: everything that can be found in the levels before it. "
-                                    "Maximum: also what their secrets give."});
+                                    "Maximum: also what their secrets give.",
+                            .changed = [](double v) { start::resources(static_cast<kit::Resources>(static_cast<int>(v))); }});
     again_key = mod.key("again", "Restart the level", 0,
-                        {.desc = "Starts the level you are playing again at once, with what you had at its beginning; also after Lara's death. What you have done since is lost.",
+                        {.desc = "Starts the level you are playing again at once, with what you had at its beginning; also after Lara's death. "
+                                 "In a game started here it is with the resources chosen above. What you have done since is lost.",
                          .pressed = start::again});
 
     const char* const* names = g.index == 2 ? tomb::TR3_LEVELS : g.index == 1 ? tomb::TR2_LEVELS : tomb::TR1_LEVELS;

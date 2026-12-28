@@ -1,5 +1,5 @@
 ; English = da (UTF-8, one text a line)
-Level Select = Valg af bane
+Level Selector = Valg af bane
 Starts any level you have completed, from its beginning. = Starter en hvilken som helst gennemført bane forfra.
 What you are playing is left without saving it. = Det igangværende spil forlades uden at blive gemt.
 Levels completed: = Gennemførte baner:
@@ -16,7 +16,7 @@ Levels = Baner
 Bonus levels = Bonusbaner
 Start = Start
 Restart the level = Start banen forfra
-Starts the level you are playing again at once, with what you had at its beginning; also after Lara's death. What you have done since is lost. = Starter straks banen forfra med det, du havde i begyndelsen af den; også efter Laras død. Det, du har lavet siden, går tabt.
+Starts the level you are playing again at once, with what you had at its beginning; also after Lara's death. In a game started here it is with the resources chosen above. What you have done since is lost. = Starter straks banen forfra med det, du havde i begyndelsen af den; også efter Laras død. I et spil startet herfra er det med det udstyr, der er valgt ovenfor. Det, du har lavet siden, går tabt.
 ; The levels, as the game calls them
 Caves = Grotter
 City of Vilcabamba = Byen Vilcabamba

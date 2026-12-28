@@ -1,5 +1,5 @@
 ; English = zh (UTF-8, one text a line)
-Level Select = 关卡选择
+Level Selector = 关卡选择
 Starts any level you have completed, from its beginning. = 从头开始任意已完成的关卡。
 What you are playing is left without saving it. = 当前游戏将不保存直接退出。
 Levels completed: = 已完成的关卡：
@@ -16,7 +16,7 @@ Levels = 关卡
 Bonus levels = 奖励关卡
 Start = 开始
 Restart the level = 重新开始关卡
-Starts the level you are playing again at once, with what you had at its beginning; also after Lara's death. What you have done since is lost. = 立即从头开始当前关卡，物品与关卡开始时相同；劳拉死亡后也可使用。此后的进度将会丢失。
+Starts the level you are playing again at once, with what you had at its beginning; also after Lara's death. In a game started here it is with the resources chosen above. What you have done since is lost. = 立即从头开始当前关卡，物品与关卡开始时相同；劳拉死亡后也可使用。从这里开始的游戏则使用上方选择的资源。此后的进度将会丢失。
 ; The levels, as the game calls them
 Caves = 洞穴
 City of Vilcabamba = 比尔卡班巴城

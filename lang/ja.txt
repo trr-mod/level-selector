@@ -1,5 +1,5 @@
 ; English = ja (UTF-8, one text a line)
-Level Select = レベル選択
+Level Selector = レベル選択
 Starts any level you have completed, from its beginning. = クリアしたレベルを最初から始めます。
 What you are playing is left without saving it. = プレイ中のゲームはセーブされずに終了します。
 Levels completed: = クリアしたレベル：
@@ -16,7 +16,7 @@ Levels = レベル
 Bonus levels = ボーナスレベル
 Start = 開始
 Restart the level = レベルをやり直す
-Starts the level you are playing again at once, with what you had at its beginning; also after Lara's death. What you have done since is lost. = プレイ中のレベルを、開始時の所持品ですぐに最初からやり直します。ララの死亡後にも使えます。それまでの進行は失われます。
+Starts the level you are playing again at once, with what you had at its beginning; also after Lara's death. In a game started here it is with the resources chosen above. What you have done since is lost. = プレイ中のレベルを、開始時の所持品ですぐに最初からやり直します。ララの死亡後にも使えます。ここから始めたゲームでは、上で選んだ所持品になります。それまでの進行は失われます。
 ; The levels, as the game calls them
 Caves = 洞窟
 City of Vilcabamba = 古代都市ビルカバンバ

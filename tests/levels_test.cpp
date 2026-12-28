@@ -55,7 +55,8 @@ static const TrmlHost kHost = {
         return patch_entry(g_base + rva, expect, static_cast<size_t>(size), fn, original) ? 1 : 0;
     },
     [](TrmlMod*, const char* en) { return strcmp(g_language, "it") || strcmp(en, "Levels completed:") ? en : "Livelli completati:"; },
-    [](TrmlMod*, const char* id, const char* t) { (*id ? g_rows.at(id).desc : g_page) = t; return 1; }};
+    [](TrmlMod*, const char* id, const char* t) { (*id ? g_rows.at(id).desc : g_page) = t; return 1; },
+    nullptr, nullptr, nullptr};
 
 static void press(int level, const char* key = nullptr) {   // or the key of this row
     if (key) return g_rows.at(key).row.on_press(g_rows.at(key).row.user, key);
@@ -161,6 +162,11 @@ static int ring(int mode) {
         if (mem<int32_t>(G->ring_close)) break;
         if (i > g_do.press_at && ++g_kept > 5) break;
     }
+    if (g_do.own_again) {
+        mem<int16_t>(G->ring_choice) = G->passport;
+        mem<int32_t>(G->passport_page) = tomb::PASSPORT_NEW;
+        return 1;
+    }
     return g_do.dead && mem<int32_t>(G->ring_close) ? 0x700 : 0;
 }
 static int load(int level, int) {
@@ -173,21 +179,22 @@ static int load(int level, int) {
     field<int32_t>(tomb::IFACE_LOADED + 8) = field<int32_t>(0x348);
     field<int32_t>(tomb::IFACE_LEVEL) = level;
     mem<int32_t>(G->level_complete) = 0;
+    field<int32_t>(tomb::IFACE_SAVE) = -1;           // (a saved game to load would be read next: there is none here)
     const uint8_t* e = g_base + G->start_info + level * G->start_stride;
     g_start.assign(e, e + G->start_stride);
     return 1;
 }
 static int play(int) {
+    if (g_do.own_again) {
+        g_do.dead = true;
+        reinterpret_cast<int (*)(int)>(g_base + G->ring)(tomb::RING_DEAD);
+        mem<int32_t>(G->level_complete) = 0;
+        mem<int32_t>(P->ring_mode) = tomb::RING_DEAD;
+        return 0;
+    }
     if (g_do.dead) return reinterpret_cast<int (*)(int)>(g_base + G->ring)(tomb::RING_DEAD);
     bool menu = false;
     g_kept = 0;
-    if (g_do.own_again) {
-        mem<int32_t>(G->level_complete) = 0;
-        mem<int32_t>(P->ring_mode) = tomb::RING_DEAD;
-        mem<int16_t>(G->ring_choice) = G->passport;
-        mem<int32_t>(G->passport_page) = 1;
-        return 0;
-    }
     for (int i = 0; i < g_do.turns || g_do.press_at >= 0; ++i) {
         const bool back = poll();
         if (i == g_do.press_at) {
@@ -280,7 +287,6 @@ static void on_the_game(const wchar_t* file) {
     uint8_t* after = g_base + G->ring + G->ring_size;
     stub(G->ring + G->ring_size + (g_number == 1 ? sizeof undo : 0), reinterpret_cast<const void*>(ring));
     if (g_number == 1) memcpy(after, undo, sizeof undo);
-
 
     CHECK(trml_mod_init(&kHost, nullptr) == 1);
     CHECK(g_rows.count("level_" + std::to_string(G->levels)) == 1 && !g_rows.count("level_" + std::to_string(G->levels + 1)));
@@ -436,6 +442,99 @@ static void on_the_game(const wchar_t* file) {
         start_game(6);
         CHECK(g_start == had);
     }
+    // With the resources chosen last, also in the levels after it, with the key and with the game's own Restart Level.
+    const auto choose = [](int r) {                  // as the menu does it: the mod hears of it
+        const TrmlRow& row = g_rows.at("resources").row;
+        g_rows.at("resources").value = r;
+        CHECK(row.on_change != nullptr);
+        row.on_change(row.user, row.id, r);
+    };
+    const auto again = [](int l, bool own) {         // gives what she starts it with
+        CHECK(start_game(l, own ? Script{.own_again = true} : Script{.press_at = 1, .key = "again"}) == l);
+        start_game(l);
+        return g_start;
+    };
+    std::vector<std::vector<uint8_t>> starts[2];     // of each level, with each of the resources: a new game, New Game+
+    for (const int plus : {0, 1})
+        for (int l = 1; l <= G->levels; ++l)
+            for (const int r : {kit::MINIMUM, kit::NORMAL, kit::MAXIMUM}) {
+                from_title(l, plus, r);
+                starts[plus].push_back(g_start);
+            }
+    const auto of = [&](int l, int plus, int r) -> const std::vector<uint8_t>& { return starts[plus][static_cast<size_t>((l - 1) * 3 + r)]; };
+    // (What she carries. The rest, like the statistics of the level before, comes along as it does in the game.)
+    std::vector<bool> carried(G->start_stride);
+    for (const int i : {0, 1, int(G->small_medi), int(G->large_medi), int(G->gun_status), int(G->gun_type), int(G->start_flags), int(G->start_flags) + 1}) carried[static_cast<size_t>(i)] = true;
+    if (G->flares) carried[G->flares] = true;
+    for (const auto& g : G->guns) if (g.got) carried[g.ammo] = carried[g.ammo + 1u] = true;
+    const auto carries = [&](const std::vector<uint8_t>& a, const std::vector<uint8_t>& b) {
+        for (size_t i = 0; i < a.size(); ++i)
+            if (carried[i] && a[i] != b[i]) return false;
+        return true;
+    };
+    for (const int plus : {0, 1})
+        for (int l = 1; l <= G->levels; ++l)
+            for (const bool own : {false, true}) {
+                from_title(l, plus, kit::NORMAL);
+                CHECK(again(l, own) == of(l, plus, kit::NORMAL));
+                for (const int r : {kit::MAXIMUM, kit::MINIMUM, kit::NORMAL, kit::MINIMUM, kit::MAXIMUM}) {
+                    choose(r);
+                    CHECK(again(l, own) == of(l, plus, r));
+                    CHECK(again(l, own) == of(l, plus, r));
+                }
+                if (l == G->levels || G->no_plus_first == l + 1) continue;
+                // The next one, with little left and some statistics of this one; the entries as the game leaves them.
+                uint8_t* const e = g_base + G->start_info + l * G->start_stride;
+                memset(e, 0x55, G->start_stride);
+                const uint16_t flags = tomb::GOT_LEVEL | tomb::GOT_PISTOLS;
+                memcpy(e + G->start_flags, &flags, sizeof flags);
+                memcpy(e + G->start_stride, e, G->start_stride);
+                if (G->restart_info) memcpy(g_base + G->restart_info, e, G->start_stride);
+                start_game(l + 1);
+                const auto had = g_start;            // (what the game makes of it)
+                bool first = false;
+                for (const auto& c : G->chains) first |= c.first == l + 1;   // (there it gives what it always does)
+                CHECK(first || !carries(had, of(l + 1, plus, kit::MAXIMUM)));
+                const auto next = again(l + 1, own);
+                CHECK(carries(next, of(l + 1, plus, kit::MAXIMUM)));
+                for (size_t i = 0; i < next.size(); ++i) CHECK(carried[i] || next[i] == had[i]);
+                choose(kit::MINIMUM);
+                CHECK(carries(again(l + 1, own), of(l + 1, plus, kit::MINIMUM)));
+            }
+    // Not in a game that has not begun here, nor after a saved one is loaded, nor in a challenge: what she had.
+    const auto theirs = [&](int l, const char* what) {
+        for (const bool own : {false, true}) {
+            std::vector<uint8_t> had(G->start_stride, 0x21);
+            const uint16_t flags = tomb::GOT_LEVEL | tomb::GOT_PISTOLS;
+            memcpy(&had[G->start_flags], &flags, sizeof flags);
+            for (const int i : {l - 1, l}) memcpy(g_base + G->start_info + i * G->start_stride, had.data(), had.size());
+            if (G->restart_info) memcpy(g_base + G->restart_info, had.data(), had.size());
+            const auto has_now = again(l, own);
+            bool same = has_now[G->small_medi] == 0x21 && has_now[G->large_medi] == 0x21;
+            for (const auto& g : G->guns) same &= !g.got || u16(has_now, g.ammo) == 0x2121;
+            if (!same) printf("%s, %d\n", what, own);
+            CHECK(same);
+        }
+    };
+    from_title(4, 0, kit::MAXIMUM);
+    title({});
+    theirs(3, "a new game after the title screen");
+    for (const bool by_exe : {false, true}) {
+        from_title(4, 0, kit::MAXIMUM);
+        if (by_exe) field<int32_t>(tomb::IFACE_SAVE) = 2;
+        start_game(g_number == 1 && !by_exe ? 25 : 4, {}, by_exe ? 1 : 2);
+        theirs(4, "a saved game");
+    }
+    choose(kit::NORMAL);                             // (while she plays that one: from now on)
+    CHECK(carries(again(4, false), of(4, 0, kit::NORMAL)) && carries(again(4, true), of(4, 0, kit::NORMAL)));
+    from_title(4, 0, kit::MAXIMUM);
+    field<uint32_t>(tomb::IFACE_CHALLENGE) = 1;      // (the game has rules of its own there)
+    g_log.clear();
+    for (const bool own : {false, true}) again(4, own);
+    CHECK(g_log.find("level 4 again") != std::string::npos && g_log.find("with resources") == std::string::npos);
+    field<uint32_t>(tomb::IFACE_CHALLENGE) = 0;
+    title({});
+    from_title(6, 0, kit::MAXIMUM);
     CHECK(start_game(6, {.press_at = 1, .dead = true, .key = "again"}) == 6 && g_kept <= 1 && mem<int32_t>(G->ring_close) == 0);
     start_game(6);
     CHECK(title({.press_at = 1, .key = "again"}) != 6 && g_kept > 5);              // (nor on the title screen)
@@ -465,7 +564,7 @@ static void on_the_game(const wchar_t* file) {
     Sleep(600);
     CHECK(leave.place(leave.user, 1920, 1080, nullptr) == 0);
 
-    // A level played to its end is that for the game too, which HUD Enchanted waits for: its answer goes through as it is.
+    // A level played to its end is that for the game too, which HUD Enhanced waits for: its answer goes through as it is.
     done = (1u << G->levels) - 1;
     for (int l = 1; l <= G->levels; ++l) CHECK(start_game(l) == (P->completed | l));
     CHECK(g_polls > 0 && g_log.find("not started") == std::string::npos);

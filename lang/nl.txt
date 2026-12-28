@@ -1,5 +1,5 @@
 ; English = nl (UTF-8, one text a line)
-Level Select = Levelkeuze
+Level Selector = Levelkeuze
 Starts any level you have completed, from its beginning. = Start elk voltooid level vanaf het begin.
 What you are playing is left without saving it. = Het huidige spel wordt verlaten zonder op te slaan.
 Levels completed: = Voltooide levels:
@@ -16,7 +16,7 @@ Levels = Levels
 Bonus levels = Bonuslevels
 Start = Starten
 Restart the level = Level opnieuw starten
-Starts the level you are playing again at once, with what you had at its beginning; also after Lara's death. What you have done since is lost. = Start het huidige level meteen opnieuw, met wat je aan het begin had; ook na Lara's dood. Wat je sindsdien hebt gedaan, gaat verloren.
+Starts the level you are playing again at once, with what you had at its beginning; also after Lara's death. In a game started here it is with the resources chosen above. What you have done since is lost. = Start het huidige level meteen opnieuw, met wat je aan het begin had; ook na Lara's dood. In een spel dat hier is gestart, met de hierboven gekozen uitrusting. Wat je sindsdien hebt gedaan, gaat verloren.
 ; The levels, as the game calls them
 Caves = Grotten
 City of Vilcabamba = Stad van Vilcabamba

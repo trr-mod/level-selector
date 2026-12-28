@@ -31,6 +31,8 @@ enum { IDLE, ASKED, NEXT } g_state = IDLE;        // ASKED: what runs now is to 
 ULONGLONG g_asked = 0, g_ticked = 0;
 int g_ring_mode = -1;                             // of the inventory while it is open; -1: it is not
 int g_stripped = 0;                               // the level being played that starts with the pistols only, also when started again
+bool g_ours = false;                              // levels are started again with g_resources, else as the game does it (start.h)
+kit::Resources g_resources = kit::NORMAL;
 
 uint8_t* table() { return at<uint8_t*>(tomb::now->iface); }
 template <class T> T& field(uint32_t offset) { return *reinterpret_cast<T*>(table() + offset); }
@@ -104,6 +106,23 @@ int go() {
 
 uint8_t* entry(int level) { return tomb::base + tomb::now->start_info + static_cast<uint32_t>(level) * tomb::now->start_stride; }
 
+// Where the game takes what it starts a level again with: the entry of the level before, of III's regions one of its own, or its own.
+uint8_t* again_from(int level) {
+    const tomb::Game& g = *tomb::now;
+    if (g.again_region >> level & 1) return tomb::base + g.restart_info;
+    for (const tomb::Chain& c : g.again)
+        if (level >= c.first && level <= c.last) return entry(level - 1);
+    return entry(level);
+}
+
+// The level is about to be started again: what the player has chosen is put there.
+void choose_again(int level) {
+    if (!g_ours || level < 1 || level > tomb::now->levels || field<uint32_t>(tomb::IFACE_CHALLENGE) & 1) return;
+    kit::refill(*tomb::now, again_from(level), level, at<uint8_t>(tomb::now->plus) && tomb::has_plus(level), g_resources);
+    g_stripped = g_resources == kit::MINIMUM ? level : 0;
+    trml::log("level %d is started again with resources %d", level, static_cast<int>(g_resources));
+}
+
 // The same level again: with what the game itself starts it again with. Whether it is New Game+ or a challenge stays as it is.
 int go_again() {
     const tomb::Game& g = *tomb::now;
@@ -112,10 +131,8 @@ int go_again() {
     g_films = true;
     at<int32_t>(g.level_complete) = 0;
     at<int32_t>(g.ring_close) = 0;
-    if (g.again_region >> level & 1) memcpy(entry(level), tomb::base + g.restart_info, g.start_stride);
-    else
-        for (const tomb::Chain& c : g.again)
-            if (level >= c.first && level <= c.last) memcpy(entry(level), entry(level - 1), g.start_stride);
+    choose_again(level);
+    memmove(entry(level), again_from(level), g.start_stride);
     trml::log("level %d again", level);
     return level;
 }
@@ -126,12 +143,15 @@ int start_hook(int level, int type) {
     const bool ours = g_state == NEXT && level == g_choice.level && (g.index == 0 || type == tomb::START_NORMAL);
     if (g_state == NEXT) g_state = IDLE;
     if (level != g_stripped) g_stripped = 0;
+    if (field<int32_t>(tomb::IFACE_SAVE) != -1 || (g.index ? type == tomb::START_SAVED : level == tomb::SAVED_LEVEL)) g_ours = false;
     if (ours) {
         // Restart Level takes the entry of the level before, or of III's regions one of its own.
         kit::fill(g, entry(level), level, g_choice.plus, g_choice.resources);
         if (level > 1) memcpy(entry(level - 1), entry(level), g.start_stride);
         if (g.restart_info) memcpy(tomb::base + g.restart_info, entry(level), g.start_stride);
         g_stripped = g_choice.resources == kit::MINIMUM ? level : 0;
+        g_ours = true;
+        g_resources = g_choice.resources;
         trml::log("starting level %d: %s, resources %d", level, g_choice.plus ? "New Game+" : "new game", static_cast<int>(g_choice.resources));
     }
     const int next = g_start(level, type);
@@ -151,11 +171,14 @@ int ring_hook(int mode) {
     g_turn();
     if (mode == tomb::RING_TITLE) {
         g_stripped = 0;
-        g_films = false;
+        g_films = g_ours = false;
     }
     const int before = std::exchange(g_ring_mode, mode);
     const int result = g_ring(mode);
     g_ring_mode = before;
+    // The game's own Restart Level, after her death: it is the one of the key too.
+    if (mode == tomb::RING_DEAD && g_state != ASKED && at<int16_t>(g.ring_choice) == g.passport && at<int32_t>(g.passport_page) == tomb::PASSPORT_NEW)
+        choose_again(at<int32_t>(g.level));
     if (mode != tomb::RING_TITLE || g_state != ASKED || g_again || field<int (*)()>(tomb::IFACE_QUIT)()) return result;
     at<int32_t>(g.passport_level) = go() - 1;
     at<int32_t>(g.passport_page) = tomb::PASSPORT_NEW;
@@ -207,6 +230,12 @@ void again() {
     g_choice.level = level;
     g_again = true;
     begin();
+}
+
+void resources(kit::Resources r) {
+    if (!table() || g_ring_mode == tomb::RING_TITLE) return;   // (there it is for the next level chosen)
+    g_ours = true;
+    g_resources = r;
 }
 
 bool dead() { return g_ring_mode == tomb::RING_DEAD; }

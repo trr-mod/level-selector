@@ -1,5 +1,5 @@
 ; English = es (UTF-8, one text a line)
-Level Select = Selección de nivel
+Level Selector = Selector de nivel
 Starts any level you have completed, from its beginning. = Empieza desde el principio cualquier nivel completado.
 What you are playing is left without saving it. = La partida en curso se abandona sin guardarla.
 Levels completed: = Niveles completados:
@@ -16,7 +16,7 @@ Levels = Niveles
 Bonus levels = Niveles extra
 Start = Iniciar
 Restart the level = Reiniciar el nivel
-Starts the level you are playing again at once, with what you had at its beginning; also after Lara's death. What you have done since is lost. = Reinicia al momento el nivel en curso, con lo que tenías al comenzarlo; también tras la muerte de Lara. Lo que hayas hecho desde entonces se pierde.
+Starts the level you are playing again at once, with what you had at its beginning; also after Lara's death. In a game started here it is with the resources chosen above. What you have done since is lost. = Reinicia al momento el nivel en curso, con lo que tenías al comenzarlo; también tras la muerte de Lara. En una partida empezada desde aquí, con los recursos elegidos arriba. Lo que hayas hecho desde entonces se pierde.
 ; The levels, as the game calls them
 Caves = Cuevas
 City of Vilcabamba = Ciudad de Vilcabamba

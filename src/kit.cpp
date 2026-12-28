@@ -46,12 +46,18 @@ void strip(const tomb::Game& g, uint8_t* entry) {
 
 void fill(const tomb::Game& g, uint8_t* entry, int level, bool plus, Resources r) {
     memset(entry, 0, g.start_stride);
-    const uint16_t flags = tomb::GOT_LEVEL | tomb::GOT_PISTOLS;
+    refill(g, entry, level, plus, r);
+}
+
+void refill(const tomb::Game& g, uint8_t* entry, int level, bool plus, Resources r) {
+    uint16_t flags;
+    memcpy(&flags, entry + g.start_flags, sizeof flags);
+    flags |= tomb::GOT_LEVEL | tomb::GOT_PISTOLS;
     memcpy(entry + g.start_flags, &flags, sizeof flags);
     put16(entry, 0, 1000);                        // the pistols'
     entry[g.gun_type] = 1;                        // the pistols in the holsters, her hands free
     entry[g.gun_status] = 0;
-    if (r == MINIMUM) return;
+    if (r == MINIMUM) return strip(g, entry);
     int first = 1;
     for (const tomb::Chain& c : g.chains)
         if (c.first && level >= c.first && level <= c.last) first = c.first;

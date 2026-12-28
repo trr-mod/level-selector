@@ -1,10 +1,10 @@
-# Level Select
+# Level Selector
 
 Start any level you have completed from its beginning, whenever you like, in **Tomb Raider I-III Remastered**. Unlike in Challenge Mode it is the
 normal level, and the next one follows. You choose between a new game and New Game+, and how much Lara carries. A mod for
 [TR Mod Loader](../../../tr-mod-loader).
 
-<p align="center"><img src="docs/levels.gif" width="720" alt="Choosing Lost Valley in the page Level Select: the level starts"></p>
+<p align="center"><img src="docs/levels.gif" width="720" alt="Choosing Lost Valley in the page Level Selector: the level starts"></p>
 
 Version 1.0.0. For the Steam build 25209630 of the game, on Windows.
 
@@ -15,16 +15,16 @@ Version 1.0.0. For the Steam build 25209630 of the game, on Windows.
 You need [TR Mod Loader](../../../tr-mod-loader) **1.0.0 or later** first. Then, with the game closed:
 
 1. Download the zip from [Releases](../../releases/latest) and extract it anywhere but in the game's folder.
-2. Copy what is in `dist\1` into the game's folder `1` for Tomb Raider I, `dist\2` into `2` for II, `dist\3` into `3` for III. `levels.dll` ends up
+2. Copy what is in `dist\1` into the game's folder `1` for Tomb Raider I, `dist\2` into `2` for II, `dist\3` into `3` for III. `level-selector.dll` ends up
    in `mods`.
-3. Start the game, press F11, open **Loader and mods** and switch on `levels.dll`.
+3. Start the game, press F11, open **Loader and mods** and switch on `level-selector.dll`.
 4. Start the game again.
 
 ## Use
 
-Press F11, on the title screen or while you play, and open the page **Level Select**.
+Press F11, on the title screen or while you play, and open the page **Level Selector**.
 
-<p align="center"><img src="docs/page.gif" width="400" alt="The page Level Select: how to start, and the list of the levels"> <img src="docs/page-classic.png" width="400" alt="The same page with the classic graphics, in Tomb Raider II"></p>
+<p align="center"><img src="docs/page.gif" width="400" alt="The page Level Selector: how to start, and the list of the levels"> <img src="docs/page-classic.png" width="400" alt="The same page with the classic graphics, in Tomb Raider II"></p>
 
 > [!WARNING]
 > The game you are playing is left without saving it. If you need it, save first.
@@ -38,13 +38,13 @@ Press F11, on the title screen or while you play, and open the page **Level Sele
 
 The completed levels are those the game itself keeps for Challenge Mode. Starting a level does not mark anything as completed.
 
-For a clock and your best times there is another mod, [HUD Enchanted](../../../tr-mod-hud).
+For a clock and your best times there is another mod, [HUD Enhanced](../../../tr-mod-hud).
 
 ## Resources
 
 | | |
 |---|---|
-| **Minimum** | only the pistols, also if you restart the level |
+| **Minimum** | only the pistols |
 | **Normal** | everything that can be picked up in the levels before it, and what the game gives at the start of a new game (or of New Game+) |
 | **Maximum** | the same, and what is in the secrets of those levels; in II also the rewards for finding all three |
 
@@ -63,9 +63,17 @@ For a clock and your best times there is another mod, [HUD Enchanted](../../../t
 
 ## Restart the level
 
-The key does what "restart level" does in the passport after Lara's death, but at any time: also while she is dying, or with that passport open.
-Lara has what she had at the beginning of the level, the time goes back to zero, and the first cutscenes are skipped. It works in every level, and in
-a challenge too, but not in Lara's home. With the inventory or the menu open it does nothing.
+The key does what "restart level" does in the passport after Lara's death, but at any time: also while she is dying, or with that passport open
+(then only a key of the keyboard works, not a button of the controller). The time goes back to zero, and the first cutscenes are skipped. It works in
+every level, and in a challenge too, but not in Lara's home. With the inventory or the menu open it does nothing.
+
+What Lara has then:
+
+- **in a game started from this page**, what *Resources* says at that moment, also in the levels that follow the first one. It is the same with the
+  passport's own "restart level";
+- **in any other**, what she had at the beginning of the level, as in the game itself. It is so also once you have been back to the title screen, or have
+  loaded a saved game;
+- if you change *Resources* while you play, it counts from then on, whatever the game was started from. In a challenge it never does.
 
 It does not ask, and **what you have done since your last save is lost**.
 
@@ -81,7 +89,7 @@ corrections are welcome.
 
 All you need is PowerShell 7.
 
-    .\build.ps1          # makes levels.dll in dist\1\mods, dist\2\mods and dist\3\mods
+    .\build.ps1          # makes level-selector.dll in dist\1\mods, dist\2\mods and dist\3\mods
     .\build.ps1 -Test    # makes it and runs the tests
 
 The compiler is the one of `tr-mod-loader`, if that repository is in the folder beside this one and already has it. Otherwise it is downloaded
