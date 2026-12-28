@@ -1,119 +1,134 @@
 # Level Select
 
-Fa partire dall'inizio uno qualsiasi dei livelli già completati, scegliendolo dal menu. A differenza della Modalità Sfida il livello è
-quello normale, e dopo si va avanti con il successivo. Si può scegliere tra nuova partita e Nuova partita + e quanto avere
-nello zaino. È una mod per TR Mod Loader e **Tomb Raider I-III Remastered**.
+Start any level you have completed from its beginning, whenever you like, in **Tomb Raider I-III Remastered**. Unlike in Challenge Mode it is the
+normal level, and the next one follows. You choose between a new game and New Game+, and how much Lara carries. A mod for
+[TR Mod Loader](../../../tr-mod-loader).
 
-Versione 0.9.1.
+<p align="center"><img src="docs/levels.gif" width="720" alt="Choosing Lost Valley in the page Level Select: the level starts"></p>
 
-## Giochi
+Version 1.0.0. For the Steam build 25209630 of the game, on Windows.
 
-| Gioco | Cartella | Stato |
-|---|---|---|
-| Tomb Raider I | `1` | da provare nel gioco |
-| Tomb Raider II | `2` | da provare nel gioco |
-| Tomb Raider III | `3` | da provare nel gioco |
+**[Download](../../releases/latest)** · [Install](#install) · [Use](#use) · [Resources](#resources) · [Restart the level](#restart-the-level)
 
-## Installare
+## Install
 
-Scarica lo zip dell'ultima versione dalle [Release](../../releases/latest) ed estrailo in una cartella qualsiasi, non in quella del gioco.
+You need [TR Mod Loader](../../../tr-mod-loader) **1.0.0 or later** first. Then, with the game closed:
 
-Serve prima **TR Mod Loader 0.14.1 o successivo** (repository `tr-mod-loader`). Poi, a gioco chiuso:
+1. Download the zip from [Releases](../../releases/latest) and extract it anywhere but in the game's folder.
+2. Copy what is in `dist\1` into the game's folder `1` for Tomb Raider I, `dist\2` into `2` for II, `dist\3` into `3` for III. `levels.dll` ends up
+   in `mods`.
+3. Start the game, press F11, open **Loader and mods** and switch on `levels.dll`.
+4. Start the game again.
 
-1. copia il contenuto di `dist\1` nella cartella `1` del gioco per Tomb Raider I, quello di `dist\2` nella `2` per il II
-   e quello di `dist\3` nella `3` per il III: `levels.dll` finisce in `mods`;
-2. avvia il gioco, premi F11, apri "Loader e mod" e accendi `levels.dll`;
-3. riavvia il gioco.
+## Use
 
-## Usare
+Press F11, on the title screen or while you play, and open the page **Level Select**.
 
-Con F11, alla pagina "Selezione livello", dalla schermata del titolo o mentre giochi. Sotto il titolo della pagina si legge quanti livelli
-hai completato.
+<p align="center"><img src="docs/page.gif" width="400" alt="The page Level Select: how to start, and the list of the levels"> <img src="docs/page-classic.png" width="400" alt="The same page with the classic graphics, in Tomb Raider II"></p>
 
-| Voce | |
+> [!WARNING]
+> The game you are playing is left without saving it. If you need it, save first.
+
+| Setting | |
 |---|---|
-| Inizia come | nuova partita o Nuova partita +, per i livelli avviati da qui |
-| Risorse | minime, normali o massime (vedi sotto) |
-| Ricomincia il livello | un tasto che riporta subito all'inizio del livello in cui sei; all'inizio non ce n'è uno |
-| Avvia | uno per ogni livello, anche quelli bonus; spento se il livello non è ancora completato |
+| Start as | a new game or New Game+, for the levels started from here |
+| Resources | minimum, normal or maximum: [see below](#resources) |
+| Restart the level | a key that takes you back to the beginning of the level at once; there is none at first |
+| Start | one for each level, bonus levels included; it cannot be pressed until the level is completed |
 
-**La partita in corso viene abbandonata senza salvarla**: se ti serve, salvala prima.
+The completed levels are those the game itself keeps for Challenge Mode. Starting a level does not mark anything as completed.
 
-Si possono avviare solo i livelli completati: l'elenco è quello che il gioco tiene per la Modalità Sfida, e si aggiorna da solo. Avviare un
-livello non segna nulla come completato. Ogni gioco mostra i suoi livelli.
+For a clock and your best times there is another mod, [HUD Enchanted](../../../tr-mod-hud).
 
-Il cronometro e i tempi migliori (PB), che fino alla versione 0.6 erano qui, sono nella mod **HUD Enchanted** (repository `tr-mod-hud`), che
-la prima volta riprende da qui i tempi salvati e le scelte. Le due mod funzionano anche una senza l'altra.
-
-### Ricominciare il livello
-
-Il tasto fa quello che fa "ricomincia livello" nel passaporto dopo la morte di Lara, ma in ogni momento: anche mentre muore e con quel
-passaporto aperto. Lara riparte con quello che aveva all'inizio del livello, il tempo torna a zero e i filmati iniziali sono saltati. Vale per ogni
-livello, non solo per quelli avviati da qui, e anche in una sfida; non nella casa di Lara. Non chiede conferma, e **quello che hai fatto dopo
-l'ultimo salvataggio è perso**. Con l'inventario o il menu aperto il tasto non fa nulla.
-
-### Risorse
+## Resources
 
 | | |
 |---|---|
-| Minime | solo le pistole, anche se ricominci il livello |
-| Normali | tutto quello che si può raccogliere nei livelli precedenti, più quello che il gioco dà all'inizio di una nuova partita (o della Nuova partita +) |
-| Massime | lo stesso, più quello che si trova nei segreti di quei livelli; nel II, dove il gioco dà un premio quando si trova il terzo segreto del livello, i premi come se li avessi trovati tutti e tre |
+| **Minimum** | only the pistols, also if you restart the level |
+| **Normal** | everything that can be picked up in the levels before it, and what the game gives at the start of a new game (or of New Game+) |
+| **Maximum** | the same, and what is in the secrets of those levels; in II also the rewards for finding all three |
 
-- Si conta tutto, come se nei livelli precedenti non si fosse consumato nulla: verso la fine munizioni e medikit sono molti.
-- I livelli precedenti sono quelli dall'inizio della stessa avventura: i livelli bonus non ereditano nulla da quelli principali. Nel III, dove
-  le regioni si giocano in un ordine a scelta, vale quello del menu.
-- Le regole del gioco vengono dopo: al primo livello di un'avventura si parte sempre con quello che dà il gioco (o con le sole pistole), e dove
-  la storia toglie le armi a Lara, come nelle Miniere di Natla o nel Reparto di Massima Sicurezza, le armi non ci sono.
-- Nei livelli bonus la Nuova partita + non esiste: iniziano sempre come nuova partita. Lo stesso per All Hallows, nel III.
-- Nei livelli bonus del II trovare i tre segreti non dà oggetti (serve ad aprire Incubo a Las Vegas): normali e massime sono uguali.
+<details>
+<summary><b>The finer points</b></summary>
 
-## Lingue
+- Everything is counted as if nothing had been used up, so towards the end there are many medipacks and a lot of ammo.
+- The levels before it are those of the same adventure: the bonus levels get nothing from the main ones. In III, where you choose the order of the
+  regions, it is the order of the menu.
+- The rules of the game come after: the first level of an adventure starts with what the game gives, and where the story takes Lara's weapons
+  away, as in Natla's Mines or High Security Compound, there are none.
+- The bonus levels, and All Hallows in III, have no New Game+: they always start as a new game.
+- In the bonus levels of II the three secrets give no items, so normal and maximum are the same.
 
-Nel codice i testi sono in inglese; le traduzioni sono in `lang\`, un file per lingua con righe `inglese = traduzione`, per
-tutte le lingue del gioco. Il loader li mostra nella lingua del gioco. I nomi dei livelli sono quelli ufficiali. `build.ps1` controlla che i testi corrispondano al codice.
+</details>
 
-## Compilare
+## Restart the level
 
-Serve solo PowerShell 7.
+The key does what "restart level" does in the passport after Lara's death, but at any time: also while she is dying, or with that passport open.
+Lara has what she had at the beginning of the level, the time goes back to zero, and the first cutscenes are skipped. It works in every level, and in
+a challenge too, but not in Lara's home. With the inventory or the menu open it does nothing.
 
-    .\build.ps1          # crea levels.dll in dist\1\mods, dist\2\mods e dist\3\mods
-    .\build.ps1 -Test    # la crea ed esegue le prove
+It does not ask, and **what you have done since your last save is lost**.
 
-Il compilatore è quello di `tr-mod-loader`, se quella repository è nella cartella accanto e l'ha già scaricato; altrimenti
-viene scaricato in `.toolchain\` (circa 180 MB, 700 su disco). Non installa nulla: per toglierlo basta cancellare la cartella.
+## Languages
 
-Le prove avviano ogni livello sul codice di una copia dei tre giochi che non vengono avviati (il caricamento e il gioco vero e proprio sono
-simulati), e caricano la mod nel loader compilato. Servono il gioco (la sua cartella viene solo letta) e `tr-mod-loader` compilato; se
-manca qualcosa viene saltato.
+The mod speaks the 20 languages of the game and follows the one chosen there. The translations have not been reviewed by native speakers yet:
+corrections are welcome.
 
-`src\items.h`, con quello che c'è in ogni livello, è fatto da `tools\items.py` (Python 3) dai file del gioco:
+## For developers
 
-    python tools\items.py "<cartella del gioco>" > src\items.h
+<details>
+<summary><b>Building</b></summary>
 
-`sdk\` è una copia di quella del loader. Per aggiornarla, con le due repository affiancate: `.\tools\update-sdk.ps1`. Una mod
-compilata con un SDK più nuovo del loader installato non parte, e il menu lo dice.
+All you need is PowerShell 7.
 
-## Pubblicare una versione
+    .\build.ps1          # makes levels.dll in dist\1\mods, dist\2\mods and dist\3\mods
+    .\build.ps1 -Test    # makes it and runs the tests
 
-1. Cambia la versione in `src\levels.cpp` (`TRML_MOD`), in `src\levels.rc` (due volte) e in questo README ("Versione ..."): se non coincidono, `build.ps1` si ferma e lo dice.
-2. Prova con `.\build.ps1 -Test` e nel gioco: su GitHub il gioco non c'è, e le prove che ne hanno bisogno vengono saltate.
-3. Fai il commit e il push su `main`.
+The compiler is the one of `tr-mod-loader`, if that repository is in the folder beside this one and already has it. Otherwise it is downloaded
+into `.toolchain\` (about 180 MB, 700 on disk). It installs nothing: to get rid of it, delete the folder.
 
-GitHub compila, esegue le altre prove e pubblica la versione tra le [Release](../../releases), con il tag `v<versione>`, lo zip di
-`dist` e l'elenco dei commit dalla versione precedente. Un push che non cambia la versione non pubblica nulla. Il lavoro è in
-[release.yml](.github/workflows/release.yml); lo stesso zip si fa qui con `.\tools\package.ps1`, che lo mette in `build\`.
+The tests start every level on the code of a copy of the three games that is never started. `src\items.h`, with what is in each level, is made by `tools\items.py` (Python 3) from the game's files: `python tools\items.py "<the game's folder>" > src\items.h`. The game's folder is only read. What needs the game, or `tr-mod-loader` built beside this repository, is skipped if it is not there.
 
-## Cartelle
+`sdk\` is a copy of the loader's. To update it, with the two repositories side by side: `.\tools\update-sdk.ps1`. A mod built with a newer SDK than
+the loader installed does not start, and the menu says so.
+
+</details>
+
+<details>
+<summary><b>Translations</b></summary>
+
+The texts are in English in the code; the translations are in `lang\`, a file for each language with lines `English = translation`. They are put into
+the DLL when building, and `build.ps1` checks that they match the code.
+
+</details>
+
+<details>
+<summary><b>Publishing a version</b></summary>
+
+1. Change the version in `src\levels.cpp` (`TRML_MOD`), in `src\levels.rc` (twice) and in this README ("Version ..."). If they differ, `build.ps1`
+   stops and says so.
+2. Try it with `.\build.ps1 -Test` and in the game: GitHub does not have the game, so there the tests that need it are skipped.
+3. Commit, and push to `main`.
+
+GitHub then builds it, runs the other tests and publishes the version on the Releases page, with the tag `v<version>`, the zip of `dist` and the
+commits since the last version. A push that does not change the version publishes nothing. `.\tools\package.ps1` makes the same zip here, in `build\`.
+
+</details>
+
+<details>
+<summary><b>Folders</b></summary>
 
 | | |
 |---|---|
-| `src` | la mod |
-| `lang` | le traduzioni |
-| `sdk` | l'interfaccia con il loader |
-| `tests` | le prove |
-| `tools` | il compilatore, il controllo delle traduzioni, la versione e lo zip, `items.py`, `update-sdk.ps1` |
+| `src` | the mod; the addresses of the games are in `games.h` |
+| `lang` | the translations |
+| `sdk` | the interface with the loader |
+| `tests` | the tests |
+| `tools` | the compiler, the check of the translations, the version and the zip, `update-sdk.ps1` |
+| `docs` | the pictures of this page |
 
-## Licenza
+</details>
 
-Da scegliere. I file di `sdk` vengono da TR Mod Loader e sono MIT: vedi `sdk\LICENSE`.
+## Licence
+
+[MIT](LICENSE). Not affiliated with or endorsed by the publishers and developers of the game.

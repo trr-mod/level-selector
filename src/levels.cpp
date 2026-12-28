@@ -14,7 +14,7 @@
 #include "names.h"
 #include "start.h"
 
-TRML_MOD("levels", "Level Select", "0.9.1", "TR Mod Loader", TRML_GAME_TR1 | TRML_GAME_TR2 | TRML_GAME_TR3)
+TRML_MOD("levels", "Level Select", "1.0.0", "TR Mod Loader", TRML_GAME_TR1 | TRML_GAME_TR2 | TRML_GAME_TR3)
 
 namespace {
 
