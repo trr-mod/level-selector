@@ -1,45 +1,44 @@
-# Level Selector
+# TRR Mod: Level Selector
 
-Start any level you have completed from its beginning, whenever you like, in **Tomb Raider I-III Remastered**. Unlike in Challenge Mode it is the
-normal level, and the next one follows. You choose between a new game and New Game+, and how much Lara carries. A mod for
-[TR Mod Loader](https://github.com/trr-mod/loader).
+Start any level you have completed in **Tomb Raider I-III Remastered**, straight from the in-game menu. It is the normal level, not a challenge,
+and the next one follows. Choose a new game or New Game+, how well equipped Lara starts, and a key to restart the level at any time. Requires
+[TRR Mod: Loader](https://github.com/trr-mod/loader).
 
 <p align="center"><img src="docs/levels.gif" width="720" alt="Choosing Lost Valley in the page Level Selector: the level starts"></p>
 
-Version 1.0.0. For the Steam build 25209630 of the game, on Windows.
+Version 1.0.0. For the Steam version of the game on Windows (build 25209630).
 
 **[Download](https://github.com/trr-mod/level-selector/releases/latest)** · [Install](#install) · [Use](#use) · [Resources](#resources) · [Restart the level](#restart-the-level)
 
 ## Install
 
-You need [TR Mod Loader](https://github.com/trr-mod/loader) **1.0.0 or later** first. Then, with the game closed:
+You need [TRR Mod: Loader](https://github.com/trr-mod/loader) **1.0.0 or later** installed first. Then, with the game closed:
 
-1. Download the zip from [Releases](https://github.com/trr-mod/level-selector/releases/latest) and extract it anywhere but in the game's folder.
-2. Copy what is in `dist\1` into the game's folder `1` for Tomb Raider I, `dist\2` into `2` for II, `dist\3` into `3` for III.
-   `level-selector.dll` ends up
-   in `mods`.
-3. Start the game, press F11, open **Loader and mods** and switch on `level-selector.dll`.
-4. Start the game again.
+1. Download the zip from [Releases](https://github.com/trr-mod/level-selector/releases/latest) and extract it anywhere outside the game's folder.
+2. Copy the contents of `dist\1` into the game's folder `1` for Tomb Raider I, `dist\2` into `2` for II and `dist\3` into `3` for III: you only
+   need the games you play. `level-selector.dll` ends up in their `mods` folder.
+3. Start the game, press **F11**, open **Loader and mods** and switch on `level-selector.dll`.
+4. Restart the game.
 
 ## Use
 
-Press F11, on the title screen or while you play, and open the page **Level Selector**.
+Press F11, on the title screen or while you play, and open the **Level Selector** page.
 
 <p align="center"><img src="docs/page.gif" width="400" alt="The page Level Selector: how to start, and the list of the levels"> <img src="docs/page-classic.png" width="400" alt="The same page with the classic graphics, in Tomb Raider II"></p>
 
 > [!WARNING]
-> The game you are playing is left without saving it. If you need it, save first.
+> Starting a level leaves the game you are playing without saving it. Save first if you want to keep it.
 
 | Setting | |
 |---|---|
 | Start as | a new game or New Game+, for the levels started from here |
 | Resources | minimum, normal or maximum: [see below](#resources) |
-| Restart the level | a key that takes you back to the beginning of the level at once; there is none at first |
-| Start | one for each level, bonus levels included; it cannot be pressed until the level is completed |
+| Restart the level | a key that takes you straight back to the beginning of the level; none by default |
+| Start | one for each level, bonus levels included; it cannot be pressed until you have completed that level |
 
-The completed levels are those the game itself keeps for Challenge Mode. Starting a level does not mark anything as completed.
+The completed levels are the ones the game itself records for Challenge Mode. Starting a level from here marks nothing as completed.
 
-For a clock and your best times there is another mod, [HUD Enhanced](https://github.com/trr-mod/hud-enhanced).
+For a clock and your best times there is another mod, [TRR Mod: HUD Enhanced](https://github.com/trr-mod/hud-enhanced).
 
 ## Resources
 
@@ -77,12 +76,12 @@ What Lara has then:
   loaded a saved game;
 - if you change *Resources* while you play, it counts from then on, whatever the game was started from. In a challenge it never does.
 
-It does not ask, and **what you have done since your last save is lost**.
+It does not ask for confirmation, and **everything you have done since your last save is lost**.
 
 ## Languages
 
-The mod speaks the 20 languages of the game and follows the one chosen there. The translations have not been reviewed by native speakers yet:
-corrections are welcome.
+The mod is available in the game's 20 languages and follows the one chosen in the game's options. The translations have not been reviewed by
+native speakers yet: corrections are welcome.
 
 ## For developers
 

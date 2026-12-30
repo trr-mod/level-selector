@@ -11,11 +11,11 @@ Resources = Снаряжение
 Minimum = Минимум
 Normal = Обычное
 Maximum = Максимум
-Minimum: only the pistols. Normal: everything that can be found in the levels before it. Maximum: also what their secrets give. = Минимум: только пистолеты. Обычное: всё, что можно найти на предыдущих уровнях. Максимум: ещё и то, что дают их тайники.
+Minimum: only the pistols. Normal: everything that can be found in the levels before it. Maximum: also what their secrets give. = Минимум: только пистолеты. Обычное: всё, что можно найти на предыдущих уровнях. Максимум: ещё и то, что дают их секреты.
 Levels = Уровни
 Bonus levels = Бонусные уровни
 Start = Начать
-Restart the level = Начать уровень заново
+Restart the level = Перезапустить уровень
 Starts the level you are playing again at once, with what you had at its beginning; also after Lara's death. In a game started here it is with the resources chosen above. What you have done since is lost. = Сразу начинает текущий уровень заново с тем, что было в его начале; также после смерти Лары. В игре, начатой отсюда, — со снаряжением, выбранным выше. Всё, что сделано с тех пор, теряется.
 ; The levels, as the game calls them
 Caves = Пещеры

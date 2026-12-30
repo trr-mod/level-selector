@@ -1,6 +1,6 @@
 ; English = el (UTF-8, one text a line)
 Level Selector = Επιλογή επιπέδου
-Starts any level you have completed, from its beginning. = Ξεκινά όποιο επίπεδο έχετε ολοκληρώσει από την αρχή του.
+Starts any level you have completed, from its beginning. = Ξεκινά όποιο επίπεδο έχεις ολοκληρώσει, από την αρχή του.
 What you are playing is left without saving it. = Το τρέχον παιχνίδι εγκαταλείπεται χωρίς αποθήκευση.
 Levels completed: = Ολοκληρωμένα επίπεδα:
 Start as = Έναρξη ως
@@ -16,7 +16,7 @@ Levels = Επίπεδα
 Bonus levels = Επιπλέον επίπεδα
 Start = Έναρξη
 Restart the level = Επανεκκίνηση επιπέδου
-Starts the level you are playing again at once, with what you had at its beginning; also after Lara's death. In a game started here it is with the resources chosen above. What you have done since is lost. = Ξεκινά αμέσως από την αρχή το επίπεδο που παίζετε, με ό,τι είχατε στην αρχή του· και μετά τον θάνατο της Λάρα. Σε παιχνίδι που ξεκίνησε από εδώ, με τα εφόδια που επιλέχθηκαν παραπάνω. Ό,τι κάνατε από τότε χάνεται.
+Starts the level you are playing again at once, with what you had at its beginning; also after Lara's death. In a game started here it is with the resources chosen above. What you have done since is lost. = Ξεκινά αμέσως από την αρχή το επίπεδο που παίζεις, με ό,τι είχες στην αρχή του· και μετά τον θάνατο της Lara. Σε παιχνίδι που ξεκίνησε από εδώ, με τα εφόδια που επιλέχθηκαν παραπάνω. Ό,τι έκανες από τότε χάνεται.
 ; The levels, as the game calls them
 Caves = Σπηλιές
 City of Vilcabamba = Πόλη της Vilcabamba

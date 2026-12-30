@@ -16,7 +16,7 @@ Levels = Niveaux
 Bonus levels = Niveaux bonus
 Start = Lancer
 Restart the level = Recommencer le niveau
-Starts the level you are playing again at once, with what you had at its beginning; also after Lara's death. In a game started here it is with the resources chosen above. What you have done since is lost. = Recommence aussitôt le niveau en cours, avec ce que vous aviez à son début ; aussi après la mort de Lara. Dans une partie lancée d'ici, avec les ressources choisies ci-dessus. Ce que vous avez fait depuis est perdu.
+Starts the level you are playing again at once, with what you had at its beginning; also after Lara's death. In a game started here it is with the resources chosen above. What you have done since is lost. = Recommence aussitôt le niveau en cours, avec ce que vous aviez à son début ; y compris après la mort de Lara. Dans une partie lancée d'ici, avec les ressources choisies ci-dessus. Ce que vous avez fait depuis est perdu.
 ; The levels, as the game calls them
 Caves = Les cavernes
 City of Vilcabamba = La cité de Vilcabamba
