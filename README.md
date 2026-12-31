@@ -6,13 +6,13 @@ and the next one follows. Choose a new game or New Game+, how well equipped Lara
 
 <p align="center"><img src="docs/levels.gif" width="720" alt="Choosing Lost Valley in the page Level Selector: the level starts"></p>
 
-Version 1.0.0. For the Steam version of the game on Windows (build 25209630).
+Version 1.1.0. For the Steam and GOG versions of the game on Windows (Steam build 25209630, GOG build 60089001912254513).
 
 **[Download](https://github.com/trr-mod/level-selector/releases/latest)** · [Install](#install) · [Use](#use) · [Resources](#resources) · [Restart the level](#restart-the-level)
 
 ## Install
 
-You need [TRR Mod: Loader](https://github.com/trr-mod/loader) **1.0.0 or later** installed first. Then, with the game closed:
+You need [TRR Mod: Loader](https://github.com/trr-mod/loader) **1.1.0 or later** installed first. Then, with the game closed:
 
 1. Download the zip from [Releases](https://github.com/trr-mod/level-selector/releases/latest) and extract it anywhere outside the game's folder.
 2. Copy the contents of `dist\1` into the game's folder `1` for Tomb Raider I, `dist\2` into `2` for II and `dist\3` into `3` for III: you only

@@ -206,12 +206,13 @@ void begin() {
 bool init(void (*turn)()) {
     const tomb::Game& g = *tomb::now;
     g_turn = turn;
-    const auto hook = [](uint32_t rva, const uint8_t* bytes, int size, const void* fn, void** original) {
-        return trml::detail::host->hook(trml::detail::self, rva, bytes, size, fn, original) != 0;
+    // (the game's callers get their registers back as they left them: see games.h)
+    const auto hook = [](uint32_t rva, const uint8_t* bytes, int size, const void* fn, void** original, int32_t result) {
+        return trml::detail::host->hook_kept(trml::detail::self, rva, bytes, size, fn, original, result) != 0;
     };
-    return hook(g.modify_start, tomb::MODIFY_BYTES, sizeof tomb::MODIFY_BYTES, reinterpret_cast<void*>(&modify_hook), reinterpret_cast<void**>(&g_modify)) &&
-           hook(g.start_game, g.start_bytes, g.start_size, reinterpret_cast<void*>(&start_hook), reinterpret_cast<void**>(&g_start)) &&
-           hook(g.ring, g.ring_bytes, g.ring_size, reinterpret_cast<void*>(&ring_hook), reinterpret_cast<void**>(&g_ring));
+    return hook(g.modify_start, g.modify_bytes, g.modify_size, reinterpret_cast<void*>(&modify_hook), reinterpret_cast<void**>(&g_modify), TRML_RESULT_NONE) &&
+           hook(g.start_game, g.start_bytes, g.start_size, reinterpret_cast<void*>(&start_hook), reinterpret_cast<void**>(&g_start), TRML_RESULT_INT) &&
+           hook(g.ring, g.ring_bytes, g.ring_size, reinterpret_cast<void*>(&ring_hook), reinterpret_cast<void**>(&g_ring), TRML_RESULT_INT);
 }
 
 void ask(const Choice& c) {

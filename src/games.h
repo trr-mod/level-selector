@@ -1,7 +1,12 @@
 // What the mod knows of each game: addresses in its DLL (offsets from where it is loaded). For Steam build 25209630: tomb1.dll with
-// SHA-256 979990f9...1687, tomb2.dll with c91e8fe7...3d1a, tomb3.dll with 067a1861...2e30; the loader starts no mod with any other.
+// SHA-256 979990f9...1687, tomb2.dll with c91e8fe7...3d1a, tomb3.dll with 067a1861...2e30; and for GOG build 60089001912254513:
+// 5bb06d27...2d3b, 961b9e39...ee46, 76f41250...b964. The loader starts no mod with any other.
+// GOG's game is the same code built into other files: the structures are the same, the addresses are not, and some functions
+// begin with other instructions. Its addresses were found by comparing its DLLs with Steam's, function by function, and checked
+// against the names in the PDB files it comes with.
 #pragma once
 #include <cstdint>
+#include <initializer_list>
 
 #include "../sdk/trml.h"
 
@@ -48,7 +53,8 @@ struct Game {
     uint8_t  start_bytes[6], start_size;
     uint32_t ring;                                // int (int mode): the inventory, and the title screen's
     uint8_t  ring_bytes[8], ring_size;
-    uint32_t modify_start;                        // void (int level): the game's rules on what she starts it with
+    uint32_t modify_start;                        // void (int level): the game's rules on what she starts it with. Its callers keep
+                                                  // things in registers it does not touch: xmm0, and r11 in GOG's II
     uint32_t init_start;                          // void (): a new game: all the entries as they are at first
     uint32_t level_complete;                      // int32: not 0 = the level ends at the next tick
     uint32_t ring_choice;                         // int16: the object chosen in the ring
@@ -69,9 +75,8 @@ struct Game {
     int      no_plus_first, no_plus_last;         // the levels where New Game+ does not count
     Chain    again[2];                            // started again with the entry of the level before; the others keep theirs
     uint32_t again_region;                        // bit n: level n, with the one at restart_info
+    uint8_t  modify_bytes[7] = {0x48, 0x89, 0x5C, 0x24, 0x08}, modify_size = 5;   // how modify_start begins: in Steam's the same in each
 };
-
-constexpr uint8_t MODIFY_BYTES[5] = {0x48, 0x89, 0x5C, 0x24, 0x08};   // how modify_start begins, in each
 
 inline constexpr Game TR1 = {
     TRML_GAME_TR1, 0, 0x420D70, 0x17180, {0x40, 0x53, 0x48, 0x83, 0xEC, 0x20}, 6, 0x1D690, {0x40, 0x55, 0x56, 0x57, 0x48, 0x83, 0xEC, 0x30}, 8, 0x3C0A0, 0x3C010,
@@ -96,7 +101,42 @@ inline constexpr Game TR3 = {
     {0, {}, 1, 1, 2}, {0x7F, {12, 10, 40, 3, 60, 1, 2}, 0, 0, 2}, 26, {{1, 20}, {21, 26}}, 20, 26,
     {{2, 20}, {22, 26}}, 1u << 5 | 1u << 9 | 1u << 13 | 1u << 16};
 
-constexpr const Game& game(uint32_t bit) { return bit == TRML_GAME_TR3 ? TR3 : bit == TRML_GAME_TR2 ? TR2 : TR1; }
+// GOG's: all but the addresses, and how three functions begin, is as in Steam's. Its modify_start begins by reading the exe's
+// table through rip: seven bytes, with the distance to it.
+constexpr void begins(uint8_t* to, std::initializer_list<uint8_t> bytes) {
+    for (const uint8_t b : bytes) *to++ = b;
+}
+inline constexpr Game TR1_GOG = [] {
+    Game g = TR1;
+    g.iface = 0x41FE30; g.start_game = 0x17130; g.ring = 0x1D610; g.modify_start = 0x3BE60; g.init_start = 0x3BDD0; g.level_complete = 0x125344;
+    g.ring_choice = 0x105B28; g.passport_page = 0x11FE50; g.passport_level = 0x11FE54; g.ring_close = 0x4FA61C; g.title_again = 0x11FDC8;
+    g.level = 0x104AB8; g.plus = 0x4F3CAA; g.start_info = 0x4F368C;
+    begins(g.modify_bytes, {0x4C, 0x8B, 0x0D, 0xC9, 0x3F, 0x3E, 0x00}), g.modify_size = 7;
+    return g;
+}();
+inline constexpr Game TR2_GOG = [] {
+    Game g = TR2;
+    g.iface = 0x433F70; g.start_game = 0x254D0; g.ring = 0x38870; g.modify_start = 0x68150; g.init_start = 0x680C0; g.level_complete = 0x163CE4;
+    g.ring_choice = 0x13EF14; g.passport_page = 0x15E368; g.passport_level = 0x15E36C; g.ring_close = 0x53875C; g.title_again = 0x15E2AC;
+    g.level = 0x15E2C8; g.plus = 0x531E06; g.start_info = 0x5317EC;
+    begins(g.start_bytes, {0x40, 0x57, 0x48, 0x83, 0xEC, 0x20}), g.start_size = 6;
+    begins(g.modify_bytes, {0x4C, 0x8B, 0x0D, 0x19, 0xBE, 0x3C, 0x00}), g.modify_size = 7;
+    return g;
+}();
+inline constexpr Game TR3_GOG = [] {
+    Game g = TR3;
+    g.iface = 0x493D18; g.start_game = 0x3CCA0; g.ring = 0x4C980; g.modify_start = 0xA20A0; g.init_start = 0xA1FB0; g.level_complete = 0x1BB2EC;
+    g.ring_choice = 0x191D98; g.passport_page = 0x1B59A0; g.passport_level = 0x1B59A4; g.ring_close = 0x5988A8; g.title_again = 0x1B58C4;
+    g.level = 0x1B58EC; g.plus = 0x591F14; g.start_info = 0x5916A0; g.restart_info = 0x591EA0;
+    begins(g.modify_bytes, {0x4C, 0x8B, 0x0D, 0x71, 0x1C, 0x3F, 0x00}), g.modify_size = 7;
+    return g;
+}();
+
+// trml::game() and trml::build() say which one runs.
+constexpr const Game& game(uint32_t bit, uint32_t build) {
+    const bool gog = build == TRML_BUILD_GOG;
+    return bit == TRML_GAME_TR3 ? (gog ? TR3_GOG : TR3) : bit == TRML_GAME_TR2 ? (gog ? TR2_GOG : TR2) : (gog ? TR1_GOG : TR1);
+}
 
 inline const Game* now = &TR1;                    // the one that runs, and where its DLL is: set once, as the mod starts
 inline uint8_t* base = nullptr;

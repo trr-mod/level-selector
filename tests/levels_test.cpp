@@ -15,6 +15,7 @@
 #include "../src/kit.h"
 #include "../src/names.h"
 #include "../src/start.h"
+#include "build.h"
 #include "check.h"
 #include "hook.h"
 
@@ -29,6 +30,7 @@ static std::map<std::string, int> g_shows;           // how often a screen was a
 static TrmlTickFn g_tick = nullptr;
 static uint8_t* g_base = nullptr;
 static int g_number = 1;
+static uint32_t g_build = TRML_BUILD_STEAM;          // Steam's game or GOG's: that of the DLL build.ps1 has found
 static std::string g_log, g_page;                    // the page's text under its title
 static const char* g_language = "en";
 static const TrmlHost kHost = {
@@ -51,12 +53,14 @@ static const TrmlHost kHost = {
     [](TrmlMod*, const TrmlView* v) { g_views[v->id] = *v; return 1; },
     [](TrmlMod*, const char* id, int on) { g_shows[id] += on; return 1; },
     [](TrmlMod*, const char*, char*, int) { return 0; },
-    [](TrmlMod*, uint32_t rva, const uint8_t* expect, int32_t size, const void* fn, void** original) {
-        return patch_entry(g_base + rva, expect, static_cast<size_t>(size), fn, original) ? 1 : 0;
-    },
+    nullptr,                                         // (the mod's hooks are ordinary functions: hook_kept)
     [](TrmlMod*, const char* en) { return strcmp(g_language, "it") || strcmp(en, "Levels completed:") ? en : "Livelli completati:"; },
     [](TrmlMod*, const char* id, const char* t) { (*id ? g_rows.at(id).desc : g_page) = t; return 1; },
-    nullptr, nullptr, nullptr};
+    nullptr, nullptr, nullptr,
+    [] { return g_build; },
+    [](TrmlMod*, uint32_t rva, const uint8_t* expect, int32_t size, const void* fn, void** original, int32_t result) {
+        return patch_entry(g_base + rva, expect, static_cast<size_t>(size), fn, original, result) ? 1 : 0;
+    }};
 
 static void press(int level, const char* key = nullptr) {   // or the key of this row
     if (key) return g_rows.at(key).row.on_press(g_rows.at(key).row.user, key);
@@ -78,11 +82,15 @@ struct Places {
     uint32_t level_timer;                            // int32: ticks played in this level
     int completed;                                   // how it says that a level was played to its end, with its number
 };
-static constexpr Places PLACES[] = {
-    {0x42FB0, {0x8B2C0, 0x55230}, 0x487A0, 0x40F70, 0x174C0, 0x120DC0, 0x1F7D0, 0, 0x420DA0, 0x33E8E0, 0x108908, 191, 85, 89, 0x97900, 0x97DF8, 0x1C4540, 0x4F4BD0, 0x140},
-    {0x75060, {0xBDB10, 0x86750}, 0x7DAF0, 0x6D9E0, 0x25840, 0x15F760, 0x3A650, 0x13FEDC, 0x45EF00, 0x37CA00, 0x142DA8, 265, 136, 143, 0xD3100, 0xD35F8, 0x2024A0, 0x532D2C, 0x600},
-    {0xB1150, {0x10E290, 0xD0580}, 0xC4A50, 0xAEEE0, 0x3D170, 0x1B8D54, 0x4F2C0, 0x1933F8, 0x4C0D40, 0x3D6920, 0x196738, 376, 161, 169, 0x11A190, 0x11A638, 0x25C580, 0x594E28, 0x600}};
-static constexpr uint32_t READ_DECIDED = 0x9C;       // into it: it has decided that, and nothing is read yet
+static constexpr Places PLACES[2][3] = {             // Steam's, GOG's
+    {{0x42FB0, {0x8B2C0, 0x55230}, 0x487A0, 0x40F70, 0x174C0, 0x120DC0, 0x1F7D0, 0, 0x420DA0, 0x33E8E0, 0x108908, 191, 85, 89, 0x97900, 0x97DF8, 0x1C4540, 0x4F4BD0, 0x140},
+     {0x75060, {0xBDB10, 0x86750}, 0x7DAF0, 0x6D9E0, 0x25840, 0x15F760, 0x3A650, 0x13FEDC, 0x45EF00, 0x37CA00, 0x142DA8, 265, 136, 143, 0xD3100, 0xD35F8, 0x2024A0, 0x532D2C, 0x600},
+     {0xB1150, {0x10E290, 0xD0580}, 0xC4A50, 0xAEEE0, 0x3D170, 0x1B8D54, 0x4F2C0, 0x1933F8, 0x4C0D40, 0x3D6920, 0x196738, 376, 161, 169, 0x11A190, 0x11A638, 0x25C580, 0x594E28, 0x600}},
+    {{0x430F0, {0x8B240, 0x55240}, 0x488B0, 0x410A0, 0x17470, 0x11FE80, 0x1F6A0, 0, 0x41FE60, 0x33D9A0, 0x107908, 191, 85, 89, 0x97750, 0x97C48, 0x1C3600, 0x4F3C90, 0x140},
+     {0x75600, {0xBDF40, 0x86C10}, 0x7DFF0, 0x6DFF0, 0x25770, 0x15E820, 0x3A690, 0x13EEDC, 0x45DFC0, 0x37BAC0, 0x141DA8, 265, 136, 143, 0xD2E60, 0xD3358, 0x201560, 0x531DEC, 0x600},
+     {0xAF7B0, {0x10C5E0, 0xCE990}, 0xC2FD0, 0xAD550, 0x3D010, 0x1B5E14, 0x4EFF0, 0x1903F8, 0x4BDE00, 0x3D39E0, 0x193738, 376, 161, 169, 0x1183F0, 0x118898, 0x259640, 0x591EE8, 0x600}}};
+// Into the reading of a level's file: it has decided that, and nothing is read yet. In Steam's, in GOG's.
+static uint32_t read_decided() { return g_build == TRML_BUILD_GOG ? 0x9A : 0x9C; }
 static constexpr uint32_t START_TYPE = 0x344;       // of the exe's table
 static const Places* P;
 static const tomb::Game* G;
@@ -260,8 +268,9 @@ static void stub(uint32_t rva, const void* fn) {
 }
 
 static void on_the_game(const wchar_t* file) {
-    P = &PLACES[g_number - 1];
-    G = &tomb::game(uint32_t(1) << (g_number - 1));
+    g_build = build_of(g_number);
+    P = &PLACES[g_build == TRML_BUILD_GOG][g_number - 1];
+    G = &tomb::game(uint32_t(1) << (g_number - 1), g_build);
     CHECK(CopyFileW(file, L"game.dll", TRUE));
     wchar_t path[MAX_PATH];
     GetFullPathNameW(L"game.dll", MAX_PATH, path, nullptr);
@@ -281,7 +290,7 @@ static void on_the_game(const wchar_t* file) {
     stub(P->stats, nothing);
     stub(P->load, reinterpret_cast<const void*>(load));
     stub(P->play, reinterpret_cast<const void*>(play));
-    stub(P->read + READ_DECIDED, g_base + P->read_end);
+    stub(P->read + read_decided(), g_base + P->read_end);
     // The ring after its first instructions, which the mod's hook checks and keeps: I's have moved the stack.
     static constexpr uint8_t undo[] = {0x48, 0x83, 0xC4, 0x30, 0x5F, 0x5E, 0x5D};
     uint8_t* after = g_base + G->ring + G->ring_size;
@@ -591,7 +600,7 @@ static void on_the_game(const wchar_t* file) {
 
 // The table of what the levels hold: something in it everywhere, and no more than there can be.
 static void tables() {
-    for (const tomb::Game* g : {&tomb::TR1, &tomb::TR2, &tomb::TR3}) {
+    for (const tomb::Game* g : {&tomb::TR1, &tomb::TR2, &tomb::TR3, &tomb::TR1_GOG, &tomb::TR2_GOG, &tomb::TR3_GOG}) {
         std::vector<uint8_t> e(g->start_stride);
         for (int l = 1; l <= g->levels; ++l)
             for (const int r : {kit::MINIMUM, kit::NORMAL, kit::MAXIMUM}) {

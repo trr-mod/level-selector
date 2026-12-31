@@ -15,7 +15,7 @@
 #include "names.h"
 #include "start.h"
 
-TRML_MOD("level_selector", "Level Selector", "1.0.0", "TRR Mod", TRML_GAME_TR1 | TRML_GAME_TR2 | TRML_GAME_TR3)
+TRML_MOD("level_selector", "Level Selector", "1.1.0", "TRR Mod", TRML_GAME_TR1 | TRML_GAME_TR2 | TRML_GAME_TR3, TRML_BUILD_STEAM | TRML_BUILD_GOG)
 
 namespace {
 
@@ -97,7 +97,7 @@ void on_tick(int phase) {
 }  // namespace
 
 bool mod_init(trml::Mod& mod) {
-    const tomb::Game& g = tomb::game(trml::game());
+    const tomb::Game& g = tomb::game(trml::game(), trml::build());
     tomb::now = &g;
     tomb::base = trml::game_base();
 
