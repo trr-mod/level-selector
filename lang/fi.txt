@@ -1,7 +1,7 @@
 ; English = fi (UTF-8, one text a line)
 Level Selector = Tason valinta
 Starts any level you have completed, from its beginning. = Aloittaa minkä tahansa läpäistyn tason alusta.
-What you are playing is left without saving it. = Käynnissä oleva peli jätetään tallentamatta.
+The game you are playing is left without being saved. = Käynnissä oleva peli jätetään tallentamatta.
 Levels completed: = Läpäistyt tasot:
 Start as = Aloitustapa
 New game = Uusi peli
@@ -16,7 +16,7 @@ Levels = Tasot
 Bonus levels = Bonustasot
 Start = Aloita
 Restart the level = Aloita taso alusta
-Starts the level you are playing again at once, with what you had at its beginning; also after Lara's death. In a game started here it is with the resources chosen above. What you have done since is lost. = Aloittaa pelattavan tason heti alusta niillä varusteilla, jotka sinulla oli sen alussa; myös Laran kuoltua. Täältä aloitetussa pelissä käytetään yllä valittuja varusteita. Sen jälkeen tehty menetetään.
+Restarts the level you are playing at once, with what you had at its beginning; it also works after Lara's death. In a game started here, she has the resources chosen above. Everything you have done since is lost. = Aloittaa pelattavan tason heti alusta niillä varusteilla, jotka sinulla oli sen alussa; myös Laran kuoltua. Täältä aloitetussa pelissä käytetään yllä valittuja varusteita. Sen jälkeen tehty menetetään.
 ; The levels, as the game calls them
 Caves = Luolat
 City of Vilcabamba = Vilcabamban kaupunki

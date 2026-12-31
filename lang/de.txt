@@ -1,7 +1,7 @@
 ; English = de (UTF-8, one text a line)
 Level Selector = Levelauswahl
 Starts any level you have completed, from its beginning. = Startet jedes abgeschlossene Level von Anfang an.
-What you are playing is left without saving it. = Das laufende Spiel wird verlassen, ohne es zu speichern.
+The game you are playing is left without being saved. = Das laufende Spiel wird verlassen, ohne es zu speichern.
 Levels completed: = Abgeschlossene Level:
 Start as = Starten als
 New game = Neues Spiel
@@ -11,12 +11,12 @@ Resources = Ausrüstung
 Minimum = Minimal
 Normal = Normal
 Maximum = Maximal
-Minimum: only the pistols. Normal: everything that can be found in the levels before it. Maximum: also what their secrets give. = Minimal: nur die Pistolen. Normal: alles, was in den Leveln davor zu finden ist. Maximal: auch das, was ihre Geheimnisse geben.
+Minimum: only the pistols. Normal: everything that can be found in the levels before it. Maximum: also what their secrets give. = Minimal: nur die Pistolen. Normal: alles, was in den Leveln davor zu finden ist. Maximal: auch das, was ihre Secrets bringen.
 Levels = Level
 Bonus levels = Bonuslevel
 Start = Starten
 Restart the level = Level neu starten
-Starts the level you are playing again at once, with what you had at its beginning; also after Lara's death. In a game started here it is with the resources chosen above. What you have done since is lost. = Startet das laufende Level sofort neu, mit dem, was du an seinem Anfang hattest; auch nach Laras Tod. In einem von hier gestarteten Spiel mit der oben gewählten Ausrüstung. Was du seitdem getan hast, geht verloren.
+Restarts the level you are playing at once, with what you had at its beginning; it also works after Lara's death. In a game started here, she has the resources chosen above. Everything you have done since is lost. = Startet das laufende Level sofort neu, mit dem, was du zu Beginn hattest; auch nach Laras Tod. In einem hier gestarteten Spiel mit der oben gewählten Ausrüstung. Alles, was du seitdem getan hast, geht verloren.
 ; The levels, as the game calls them
 Caves = Die Kavernen
 City of Vilcabamba = Die Stadt Vilcabamba

@@ -1,7 +1,7 @@
 ; English = hu (UTF-8, one text a line)
 Level Selector = Pályaválasztás
 Starts any level you have completed, from its beginning. = Elindít bármelyik teljesített pályát az elejéről.
-What you are playing is left without saving it. = A folyamatban lévő játék mentés nélkül megszakad.
+The game you are playing is left without being saved. = A folyamatban lévő játék mentés nélkül megszakad.
 Levels completed: = Teljesített pályák:
 Start as = Kezdés módja
 New game = Új játék
@@ -16,7 +16,7 @@ Levels = Pályák
 Bonus levels = Bónuszpályák
 Start = Indítás
 Restart the level = Pálya újrakezdése
-Starts the level you are playing again at once, with what you had at its beginning; also after Lara's death. In a game started here it is with the resources chosen above. What you have done since is lost. = Azonnal újrakezdi az aktuális pályát azzal, amid az elején volt; Lara halála után is. Az innen indított játékban a fent választott készletekkel. Amit azóta tettél, elvész.
+Restarts the level you are playing at once, with what you had at its beginning; it also works after Lara's death. In a game started here, she has the resources chosen above. Everything you have done since is lost. = Azonnal újrakezdi az aktuális pályát azzal, amid az elején volt; Lara halála után is. Az innen indított játékban a fent választott készletekkel. Amit azóta tettél, elvész.
 ; The levels, as the game calls them
 Caves = Barlangok
 City of Vilcabamba = Vilcabamba városa

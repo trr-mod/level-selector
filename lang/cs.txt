@@ -1,7 +1,7 @@
 ; English = cs (UTF-8, one text a line)
 Level Selector = Výběr úrovně
 Starts any level you have completed, from its beginning. = Spustí kteroukoli dokončenou úroveň od začátku.
-What you are playing is left without saving it. = Rozehraná hra se opustí bez uložení.
+The game you are playing is left without being saved. = Rozehraná hra se opustí bez uložení.
 Levels completed: = Dokončené úrovně:
 Start as = Začít jako
 New game = Nová hra
@@ -16,7 +16,7 @@ Levels = Úrovně
 Bonus levels = Bonusové úrovně
 Start = Spustit
 Restart the level = Restartovat úroveň
-Starts the level you are playing again at once, with what you had at its beginning; also after Lara's death. In a game started here it is with the resources chosen above. What you have done since is lost. = Hned začne hranou úroveň znovu s tím, co jste měli na jejím začátku; i po Lařině smrti. Ve hře začaté odtud se zásobami zvolenými výše. Co jste od té doby udělali, je ztraceno.
+Restarts the level you are playing at once, with what you had at its beginning; it also works after Lara's death. In a game started here, she has the resources chosen above. Everything you have done since is lost. = Ihned restartuje hranou úroveň s tím, co bylo k dispozici na jejím začátku; funguje i po Lařině smrti. Ve hře spuštěné odtud má Lara zásoby zvolené výše. Veškerý postup od té doby je ztracen.
 ; The levels, as the game calls them
 Caves = Jeskyně
 City of Vilcabamba = Město Vilcabamba

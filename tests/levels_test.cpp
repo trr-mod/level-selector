@@ -301,7 +301,7 @@ static void on_the_game(const wchar_t* file) {
     CHECK(g_rows.count("level_" + std::to_string(G->levels)) == 1 && !g_rows.count("level_" + std::to_string(G->levels + 1)));
     for (int i = 1; i <= G->levels; ++i) CHECK(!g_rows.at("level_" + std::to_string(i)).enabled && g_rows.at("level_" + std::to_string(i)).desc.empty());
     CHECK(g_page == "Starts any level you have completed, from its beginning.");
-    const std::string about = g_page + "\nWhat you are playing is left without saving it.\n", count = " / " + std::to_string(G->levels);
+    const std::string about = g_page + "\nThe game you are playing is left without being saved.\n", count = " / " + std::to_string(G->levels);
 
     loader_wraps();                                  // (a moment after the game starts, long before the title screen)
 

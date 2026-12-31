@@ -15,7 +15,7 @@
 #include "names.h"
 #include "start.h"
 
-TRML_MOD("level_selector", "Level Selector", "1.1.0", "TRR Mod", TRML_GAME_TR1 | TRML_GAME_TR2 | TRML_GAME_TR3, TRML_BUILD_STEAM | TRML_BUILD_GOG)
+TRML_MOD("level_selector", "Level Selector", "1.1.1", "TRR Mod", TRML_GAME_TR1 | TRML_GAME_TR2 | TRML_GAME_TR3, TRML_BUILD_STEAM | TRML_BUILD_GOG)
 
 namespace {
 
@@ -86,7 +86,7 @@ void turn() {
         starts[i].enable(on);
         count += on;
     }
-    trml::page_desc((std::string(trml::tr(ABOUT)) + "\n" + trml::tr("What you are playing is left without saving it.") + "\n" +
+    trml::page_desc((std::string(trml::tr(ABOUT)) + "\n" + trml::tr("The game you are playing is left without being saved.") + "\n" +
                      trml::tr("Levels completed:") + " " + std::to_string(count) + " / " + std::to_string(n)).c_str());
 }
 
@@ -109,8 +109,8 @@ bool mod_init(trml::Mod& mod) {
                                     "Maximum: also what their secrets give.",
                             .changed = [](double v) { start::resources(static_cast<kit::Resources>(static_cast<int>(v))); }});
     again_key = mod.key("again", "Restart the level", 0,
-                        {.desc = "Starts the level you are playing again at once, with what you had at its beginning; also after Lara's death. "
-                                 "In a game started here it is with the resources chosen above. What you have done since is lost.",
+                        {.desc = "Restarts the level you are playing at once, with what you had at its beginning; it also works after Lara's death. "
+                                 "In a game started here, she has the resources chosen above. Everything you have done since is lost.",
                          .pressed = start::again});
 
     const char* const* names = g.index == 2 ? tomb::TR3_LEVELS : g.index == 1 ? tomb::TR2_LEVELS : tomb::TR1_LEVELS;
